@@ -1,5 +1,5 @@
-# INTENTIONALLY BAD: labels do not restrict an all-scope Linear selector.
-# Fix: ../lines-good-examples/labeled-comment.line.toml (selected, issue.labeled).
+# INTENTIONALLY BAD: no label condition; every issue update can enter.
+# Fix: ../lines-good-examples/labeled-comment.line.toml (issue.labeled with trigger.filters).
 [line]
 name = "bad-all-issues"
 [trigger]
@@ -10,7 +10,6 @@ name = "issue.updated"
 provider = "linear"
 kind = "issue"
 scope = "all"
-labels = ["islo"]
 team_ids = []
 project_ids = []
 states = []

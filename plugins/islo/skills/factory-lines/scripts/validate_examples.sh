@@ -21,6 +21,7 @@ files=()
 for candidate in \
   "$refs/agents-and-managers.md" \
   "$refs/line-manifest.md" \
+  "$refs/triggers.md" \
   "$refs/job-manifest.md" \
   "$refs/create-a-line.md"; do
   [[ -f "$candidate" ]] && files+=("$candidate")

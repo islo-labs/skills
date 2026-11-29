@@ -36,7 +36,7 @@ For report publication commands, see the [Knowledge surface example](../../surfa
 
 ## Label-only trigger checks
 
-The bundled label-only example uses the catalog's `issue.labeled` event and `scope = "selected"`, `labels = ["islo"]`. Empty team/project/state lists would add no restriction. Under selected scope, populated dimensions combine with AND and alternatives within a dimension with OR; label IDs/names match case-insensitively. Under all scope, the Linear selector bypasses those criteria. See [trigger semantics and safe verification](../references/triggers.md#linear-label-only-selection) and the [bad counterpart](../lines-bad-examples/all-issues.line.toml).
+The bundled label-only example uses `issue.labeled`, `scope = "all"`, and a `trigger.filters` `contains` condition on `$.data.labels[*].name` with literal `islo`. Use `.id` for a label ID and one `any` condition for alternatives; separate top-level filters combine with AND. Label comparisons are case-insensitive and always apply, regardless of scope. Non-empty Linear team/project/state criteria and Sentry project criteria require selected scope on deployment; stored criteria remain enforced regardless of scope. Legacy `selector.labels` is accepted inbound without conversion, but is not the generated form. See [trigger semantics and safe verification](../references/triggers.md#linear-label-only-selection), including the `issue.updated` label-change guard, and the [bad counterpart](../lines-bad-examples/all-issues.line.toml).
 
 | Synthetic provider case | Expected for `labeled-comment.line.toml` |
 |---|---|

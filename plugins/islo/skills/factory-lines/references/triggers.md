@@ -39,11 +39,55 @@ Check providers used by triggers and tools with the [integrations skill](../../i
 
 Check the current catalog and `islo schema factory --short` before choosing an event. The catalog inspected for these examples exposes `issue.updated` and `issue.labeled`; do not assume `issue.created` is a deployable catalog entry just because Linear sends create webhooks.
 
-The Linear matcher treats `scope = "all"` as an immediate selector match: it ignores `labels`, `team_ids`, `project_ids`, and `states`. Those fields constrain issues only with `scope = "selected"`. Under selected scope, populated dimensions combine with AND; alternatives within each list combine with OR. Empty lists add no constraint. Labels match IDs or names case-insensitively. Trigger `filters` are separate payload conditions, all of which must pass; setting a selector label is not a filter on an all-issues selector.
+For new Linear label-trigger Lines, author label conditions in `trigger.filters`. Use `contains` with a trigger operand on `$.data.labels[*].name` and a literal target label; use `$.data.labels[*].id` with a literal label ID when the request identifies an ID. Label comparisons are case-insensitive. A label-only trigger needs no team/project/state criteria and can use `scope = "all"`: scope never bypasses label conditions.
 
-Use the bundled [bad all-issues TOML](../lines-bad-examples/all-issues.line.toml) and its [explanation](../lines-bad-examples/README.md), paired with the complete [good label-only TOML](../lines-good-examples/labeled-comment.line.toml). The corrected Line uses `issue.labeled` and selected scope for "start once when an issue is created with, or gains, label islo". Its final outcome is a comment link, with zero Knowledge items. The folders include Agent context, stage summaries, typed outputs, routing, and sample results; private source Lines are not required. No team/project criteria are needed for a label-only request. Ask before adding them.
+The complete [good label-only TOML](../lines-good-examples/labeled-comment.line.toml) starts once when an issue is created with, or gains, label `islo`. Its trigger is:
 
-`issue.labeled` handles creation with a matching label and additions of a matching label, once per issue/subscription. It does not fire for unrelated updates while the issue merely retains the label. For every update to an already labeled issue, use `issue.updated` with the same selected selector. For creation only, keep `issue.labeled` and add a `trigger.filters` equality condition on `$.action` against literal `create`. For an update-only label-addition workflow, the existing `issue.updated` pattern uses an `exists` filter on `$.updatedFrom.labelIds`; that opts the selector into checking added labels rather than all current labels. Do not copy that filter when you want ordinary updates of labeled issues.
+```toml
+[trigger]
+type = "integration_trigger"
+provider = "linear"
+name = "issue.labeled"
+
+[trigger.selector]
+provider = "linear"
+kind = "issue"
+scope = "all"
+
+[[trigger.filters]]
+op = "contains"
+left = { type = "trigger", path = "$.data.labels[*].name" }
+right = { type = "literal", value = "islo" }
+```
+
+All top-level filters must pass (AND). To accept multiple labels as alternatives, **replace** that single label filter with one `any` condition; do not append multiple top-level label filters unless all are required. For example, match either name `islo` or ID `label-build-id`:
+
+```toml
+[[trigger.filters]]
+op = "any"
+conditions = [
+  { op = "contains", left = { type = "trigger", path = "$.data.labels[*].name" }, right = { type = "literal", value = "islo" } },
+  { op = "contains", left = { type = "trigger", path = "$.data.labels[*].id" }, right = { type = "literal", value = "label-build-id" } },
+]
+```
+
+`issue.labeled` handles creation with a matching label and additions of a matching label, once per issue/subscription. On updates it evaluates label conditions against **newly added labels**, so adding an unrelated label while retaining the target does not match. Outputs still use the original webhook payload.
+
+For every update to an already labeled issue, use `issue.updated` with the same label filter and no label-change guard: labels then mean the issue's current labels. For **update-only label additions**, use `issue.updated`, retain the label filter, and append:
+
+```toml
+[[trigger.filters]]
+op = "exists"
+operand = { type = "trigger", path = "$.updatedFrom.labelIds" }
+```
+
+This guard projects newly added labels before evaluating both label filters and legacy label criteria. Do not copy it when ordinary updates of already labeled issues should match. For creation only, use `issue.labeled` and append an `eq` filter comparing trigger path `$.action` with literal `create`.
+
+Legacy `selector.labels` remains accepted inbound on manifests and stored subscriptions, with either selected or all scope. Parsing, deployment and matching do not convert it into filters or rewrite scope. Alternatives in that list match names or IDs case-insensitively (OR); if explicit filters are also present, the legacy label constraint and every filter must pass (AND). Keep old manifests compatible, but generate new label-trigger Lines in the filter form above.
+
+Remaining Linear `team_ids`, `project_ids` and `states` require `scope = "selected"` when non-empty; deploying them with `scope = "all"` is rejected. Populated selector dimensions combine with AND and alternatives inside a list with OR; empty lists add no constraint. Stored criteria are still enforced regardless of scope. Sentry `projects` and `project_ids` follow the same selected-scope deployment rule and stored-criteria enforcement. Do not add a team/project restriction to a label-only request without the user's approval.
+
+The [bad all-issues TOML](../lines-bad-examples/all-issues.line.toml) omits a label condition entirely and uses `issue.updated`; it admits unlabeled issues and ordinary updates. Its [explanation](../lines-bad-examples/README.md) pairs it with the filter-based good example. Only the trigger sections differ in this discussion; the bundled Agent context, summaries, typed outputs, routing and comment-link outcome remain as documented.
 
 Validate the **whole** draft, including outputs and transitions. Schema validation alone does not establish that the selector expresses the user's intent. Before enabling automatic effects, check representative payloads against the matcher:
 

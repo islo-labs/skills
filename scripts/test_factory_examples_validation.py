@@ -22,6 +22,7 @@ def run_validator(
         refs.mkdir()
         shutil.copy2(SCRIPT, scripts / SCRIPT.name)
         shutil.copy2(REFERENCES / "line-manifest.md", refs / "line-manifest.md")
+        shutil.copy2(REFERENCES / "triggers.md", refs / "triggers.md")
         shutil.copy2(REFERENCES / "create-a-line.md", refs / "create-a-line.md")
         agents = refs / "agents-and-managers.md"
         shutil.copy2(REFERENCES / agents.name, agents)

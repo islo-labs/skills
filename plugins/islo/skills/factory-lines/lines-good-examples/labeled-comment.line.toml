@@ -1,5 +1,5 @@
 # Final deliverable: a Linear comment link, ZERO Knowledge items.
-# Label-only intake uses selected scope. See README.md and references/triggers.md.
+# New label-only intake uses trigger.filters. See README.md and references/triggers.md.
 [line]
 name = "example-labeled-comment"
 
@@ -11,8 +11,12 @@ name = "issue.labeled"
 [trigger.selector]
 provider = "linear"
 kind = "issue"
-scope = "selected"
-labels = ["islo"]
+scope = "all"
+
+[[trigger.filters]]
+op = "contains"
+left = { type = "trigger", path = "$.data.labels[*].name" }
+right = { type = "literal", value = "islo" }
 
 [trigger.outputs]
 issue_id = { type = "trigger_path", path = "trigger.raw.data.identifier" }
