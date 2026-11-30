@@ -1,5 +1,7 @@
-# Final deliverable: a Linear comment link, ZERO Knowledge items.
-# Label-only intake uses selected scope. See README.md and references/triggers.md.
+# Use case: triage a Linear issue when it gets the `islo` label.
+# Level: starter. Final deliverable: a Linear comment link, ZERO Knowledge items.
+# Teaches: Linear issue.labeled trigger, selected scope for label-only intake,
+# a one-stage Line with a result enum. See README.md and references/triggers.md.
 [line]
 name = "example-labeled-comment"
 

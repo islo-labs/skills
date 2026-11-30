@@ -1,10 +1,47 @@
 # Good Line examples
 
-These bundled TOMLs are complete Line shapes with explicit prompts, typed inputs/outputs, and routing. They are adapted from feature-delivery, architecture-spike, and publishing patterns observed while authoring this skill. No access to those private Lines or the Islo tenant is needed: all relevant instructions are here.
+These bundled TOMLs are complete Line shapes with explicit prompts, typed inputs/outputs, and routing. They are adapted from Lines that run in production, including PR review, planning, issue triage, CI optimization, nightly test failures, and feature delivery, with those Lines' flaws corrected. No access to those private Lines or the Islo tenant is needed: all relevant instructions are here.
+
+## Catalog
+
+Start from the use case. Pick the closest row, then copy only the pattern you need. Every file's header lists its use case, level, final deliverable, and what it teaches. `scripts/validate_line_examples.py` enforces that header and the structural rules below.
+
+| Use case | File | Level | Trigger | Writes | Pattern it teaches |
+|---|---|---|---|---|---|
+| Review a PR when a label is added | [pr-review-on-label.line.toml](pr-review-on-label.line.toml) | starter | GitHub `pull_request.labeled` + label filter | 1 PR review | single stage, typed trigger outputs, verdict enum |
+| Triage a labeled Linear issue | [labeled-comment.line.toml](labeled-comment.line.toml) | starter | Linear `issue.labeled`, selected scope | 1 comment | label-only intake |
+| Research a question and publish a report | [final-report.line.toml](final-report.line.toml) | starter | manual | 1 Knowledge item | prompt chain, one owning publish stage |
+| Implement a task and review the PRs | [pr-comment.line.toml](pr-comment.line.toml) | intermediate | manual | PRs + comments | array handoff, status-gated transition |
+| File issues for last night's CI failures | [nightly-ci-failures.line.toml](nightly-ci-failures.line.toml) | intermediate | schedule + entry `inputs` | 0–5 issues | no-op skip, `dry_run` input, fanout over a list |
+| Labeled issue to verified draft PR | [issue-to-pr.line.toml](issue-to-pr.line.toml) | advanced | GitHub `issues.labeled` + label filter | 1 draft PR | evaluator-optimizer loop with a bound and a human fallthrough |
+| Triage a bug report with human approval | [bug-triage-approval.line.toml](bug-triage-approval.line.toml) | advanced | manual | 1 issue after approval | Decision Agent gate, approval at `wait` before a write |
+
+Shared Agents: [worker.agent.toml](worker.agent.toml) (Prompt Agent, every stage) and [evidence-gate.agent.toml](evidence-gate.agent.toml) (Decision Agent, the `evidence` stage).
+
+Rules every row follows, so you can rely on them when adapting one:
+
+- **Stop conditions are explicit.** `[limits]` sets `max_iterations` and `timeout`. Every back-edge has its own `max_iterations`, and the "loop exhausted" case routes to a human (`$.iterations.exhausted`) rather than falling through silently.
+- **Failure is never routed to `done` by an `always` edge.** Stage-to-`done` edges match a success value. Everything else parks at `wait` with one agentic resume, or goes to Manager recovery.
+- **External text is data.** Prompts that read PRs, issues, logs, or reports say so, and write stages deduplicate before they post.
+- **Writes are the minimum the use case needs** and are named in the stage prompt. Automatic triggers start read-only (`dry_run = true`) until a reviewed run shows the expected writes.
+
+### Adapting the new rows
+
+| File | Change before deploying | Test safely | What usually lies |
+|---|---|---|---|
+| pr-review-on-label | `repositories`, label name, review focus in the prompt | Fixture payloads for the intended label and for another label (must not match); then one approved label on a test PR | A posted review that has no real `review_url`, or a review of a stale head SHA |
+| nightly-ci-failures | cron, `timezone`, `inputs.repository`/`branch` | Manual run with `dry_run = true`; check `failure_groups` and the would-be issue text; flip to `false` only after approval | Grouping by job name instead of cause; duplicate issues for one cause |
+| issue-to-pr | `repositories`, label, branch naming, `budget_usd` from your own estimate | A labeled issue in a sandbox repo; confirm the verifier reruns the new test on base and head | An implementer summary claiming tests pass; verify re-runs them instead |
+| bug-triage-approval | Decision criteria in [evidence-gate.agent.toml](evidence-gate.agent.toml), issue template | Manual run on a known, already-fixed bug; decline at approval to confirm no write | A confident hypothesis graded as proof; the gate exists for this |
+
+Two contract details these files show, which schema validation also enforces:
+
+- Schedule `inputs` must be entry params that the `start` transition binds. A value that only a later stage needs, such as `dry_run`, is still declared on the first stage and passed forward.
+- A loop's first pass seeds the feedback param with `{ type = "literal", value = "" }`, so the stage contract stays required on every pass.
 
 ## Agent and Machine context
 
-Every stage references `example-worker`, defined in [worker.agent.toml](worker.agent.toml). The complete stage `prompt` overrides that Agent's fallback prompt; the Line declares the stage-specific params and outputs. Replace example names and Machine/model choices with approved resources from the user's Factory. The Machine must have the Islo CLI, the installed skills, and the repository/provider tools and access needed by the chosen example. For PR work it must contain the approved checkout and authenticated GitHub tooling; for Linear comments it needs the approved provider connection. Tokens never belong in these files.
+Every Prompt stage references `example-worker`, defined in [worker.agent.toml](worker.agent.toml); the triage Line's Decision stage references `example-evidence-gate`. The complete stage `prompt` overrides that Agent's fallback prompt; the Line declares the stage-specific params and outputs. Replace example names and Machine/model choices with approved resources from the user's Factory. The Machine must have the Islo CLI, the installed skills, and the repository/provider tools and access needed by the chosen example. For PR work it must contain the approved checkout and authenticated GitHub tooling; for Linear comments it needs the approved provider connection. Tokens never belong in these files.
 
 Follow [the setup and approval workflow](../references/create-a-line.md). Inspect the installed schemas, validate/create the adapted Agent before the Line, and validate the **whole** Line with `islo factory line validate FILE`. Validation checks schema and references; it does not grant permission to deploy, start a run, post comments, or publish Knowledge. The validator accepts only the expected unknown-Agent error when the portable example Agent has not been installed; that proves schema shape only, without reaching complete input/output contract validation. Resolve the Agent before claiming complete validation, including every retry option's required target inputs.
 

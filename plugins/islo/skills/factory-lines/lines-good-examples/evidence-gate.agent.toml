@@ -1,0 +1,11 @@
+# Decision Agent used by bug-triage-approval.line.toml. It answers one typed
+# question; the Line routes on $.outputs.verdict. Replace example-machine with an
+# approved ready Machine and confirm the model against the installed catalog.
+name = "example-evidence-gate"
+type = "decision"
+machine = "example-machine"
+
+[questions.verdict]
+type = "choice"
+instructions = "The state is a bug investigation. Choose proven only when concrete evidence (logs, traces, a failing test, or a reproduction) is tied to a specific code or configuration cause that explains the reported symptom. Choose gap when the cause is a hypothesis, evidence is missing, or competing explanations remain."
+criteria = { proven = "Evidence ties a specific code or configuration cause to the symptom.", gap = "The cause is unproven, evidence is missing, or alternatives remain open." }

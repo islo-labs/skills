@@ -1,5 +1,8 @@
-# Final deliverable: ONE Knowledge report for the Line. See README.md for setup
-# and sample outputs. Only the publish stage creates/updates that report.
+# Use case: answer a research or design question and publish one report.
+# Level: starter. Final deliverable: ONE Knowledge report for the Line.
+# Teaches: manual trigger with a typed input, a draft handoff between stages,
+# a single owning publish stage, a blocked path that parks at wait.
+# See README.md for setup and sample outputs.
 [line]
 name = "example-final-report"
 

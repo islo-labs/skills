@@ -1,5 +1,7 @@
-# Final deliverable: PRs and their review comments. ZERO Knowledge items needed.
-# Agent prerequisites, approved writes, and sample outputs are in README.md.
+# Use case: implement a task, open PRs, then review them in a second stage.
+# Level: intermediate. Final deliverable: PRs and review comments, ZERO Knowledge items.
+# Teaches: array handoff of PR URLs, a status-gated transition, a retry option
+# that rebinds its target's inputs. Prerequisites and sample outputs: README.md.
 [line]
 name = "example-pr-comment"
 

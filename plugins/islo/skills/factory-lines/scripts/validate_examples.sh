@@ -13,6 +13,10 @@
 # Line examples reference jobs and Agents that do not exist in the tenant; the
 # server checks those references after schema validation, so that one error is
 # accepted as proof the schema passed.
+#
+# Set ISLO_EXAMPLE_PROMPT_AGENT and ISLO_EXAMPLE_DECISION_AGENT to existing
+# tenant Agents of those types to validate the bundled good Lines completely:
+# their example Agent names are substituted, and only a clean pass is accepted.
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -64,6 +68,11 @@ for example in "$here/../lines-good-examples/"*.toml; do
   cp "$example" "$tmp/$name"
   kind="line"
   [[ "$name" == *.agent.toml ]] && kind="agent"
+  if [[ "$kind" == "line" && -n "${ISLO_EXAMPLE_PROMPT_AGENT:-}" && -n "${ISLO_EXAMPLE_DECISION_AGENT:-}" ]]; then
+    sed -e "s/\"example-worker\"/\"$ISLO_EXAMPLE_PROMPT_AGENT\"/g" \
+        -e "s/\"example-evidence-gate\"/\"$ISLO_EXAMPLE_DECISION_AGENT\"/g" "$example" >"$tmp/$name"
+    kind="full-line"
+  fi
   echo "$kind" > "$tmp/${name%.toml}.kind"
 done
 for example in "$here/../lines-bad-examples/"*.toml; do
@@ -118,6 +127,13 @@ for kindfile in "$tmp"/*.kind; do
         echo "ok   $name (schema valid; example jobs not deployed in this tenant)"
       else
         echo "FAIL $name (line validate)"; sed 's/^/  /' <<<"$out"; fail=1
+      fi ;;
+    full-line)
+      out="$(islo factory line validate "$toml" 2>&1)"; rc=$?
+      if [[ $rc -eq 0 ]]; then
+        echo "ok   $name (complete line validate with substituted Agents)"
+      else
+        echo "FAIL $name (complete line validate)"; sed 's/^/  /' <<<"$out"; fail=1
       fi ;;
     agent)
       agent_count=$((agent_count + 1))

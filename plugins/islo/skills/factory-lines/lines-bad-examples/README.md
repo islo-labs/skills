@@ -1,6 +1,6 @@
 # Bad Line examples — do not deploy
 
-These are intentional anti-examples, not deployment templates. They use the same [documented Agent context](../lines-good-examples/README.md#agent-and-machine-context) as the good examples. Their TOML can parse and even pass schema validation while still expressing the wrong behavior. The validator parses this folder separately; it never counts these files as positive deployment examples. No private tenant access is needed to understand or repair them.
+These are intentional anti-examples, not deployment templates. They use the same [documented Agent context](../lines-good-examples/README.md#agent-and-machine-context) as the good examples. Their TOML can parse and even pass schema validation while still expressing the wrong behavior. The validator parses this folder separately, and `scripts/validate_line_examples.py` checks that the structural anti-examples still break the rule they illustrate; it never counts these files as positive deployment examples. No private tenant access is needed to understand or repair them.
 
 | Bad TOML | Defect and reason | Corrected good counterpart |
 |---|---|---|
@@ -9,6 +9,9 @@ These are intentional anti-examples, not deployment templates. They use the same
 | [all-issues.line.toml](all-issues.line.toml) | Linear all scope bypasses label criteria; this `issue.updated` Line also admits updates to unlabeled issues. Use selected scope and the event matching the requested timing. | [labeled-comment.line.toml](../lines-good-examples/labeled-comment.line.toml) |
 | [missing-summary.line.toml](missing-summary.line.toml) | A comment action or no-op finishes without a standard `summary`. A result URL does not replace the per-stage explanation; neither needs a Knowledge item. | [labeled-comment.line.toml](../lines-good-examples/labeled-comment.line.toml) |
 | [copied-five-dollar-cap.line.toml](copied-five-dollar-cap.line.toml) | Blindly copying a $5 cap can exhaust the usage window before later stages or revisions run. $5 itself is not wrong; choosing it without considering the workload is. | [Choose a workload budget](#choose-a-workload-budget), adapting the [PR/comment workflow](../lines-good-examples/pr-comment.line.toml). |
+| [unbounded-review-loop.line.toml](unbounded-review-loop.line.toml) | The verify→implement back-edge has no `max_iterations` and no exhausted fallthrough, so a verifier that never approves loops until a Line-wide guard kills the run. A $200 budget hides the loop instead of bounding it. | [issue-to-pr.line.toml](../lines-good-examples/issue-to-pr.line.toml) |
+| [always-done.line.toml](always-done.line.toml) | `review → done` is `always`, so a crashed or blocked review still ends "done" with nothing posted; the trigger also admits every label. | [pr-review-on-label.line.toml](../lines-good-examples/pr-review-on-label.line.toml) |
+| [sandbox-handoff.line.toml](sandbox-handoff.line.toml) | Stages hand work over through a file in the shared sandbox, with no params or outputs. Nothing is validated or visible, the no-op case cannot be routed, and a retry may read a stale file. | [nightly-ci-failures.line.toml](../lines-good-examples/nightly-ci-failures.line.toml) |
 
 ## Choose a workload budget
 

@@ -14,6 +14,8 @@ jobs:
         run: |
           python3 scripts/validate_manifest_shapes.py
           python3 scripts/test_factory_examples_validation.py
+      - name: Lint bundled Line examples (bounded loops, summaries, catalog)
+        run: python3 scripts/validate_line_examples.py
       - name: Enforce Agent-only new-Line guidance
         run: |
           python3 scripts/validate_agent_only_lines.py

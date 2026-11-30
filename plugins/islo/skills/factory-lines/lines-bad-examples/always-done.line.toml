@@ -1,0 +1,48 @@
+# ANTI-EXAMPLE — do not deploy. `always` edges hide failure.
+# Defect: every edge is `op = "always"`. A crashed `review` stage, or one that
+# returns verdict=blocked, still routes straight to `done`, so the run looks
+# finished with no review posted. The trigger also admits every label.
+# Corrected counterpart: ../lines-good-examples/pr-review-on-label.line.toml
+[line]
+name = "bad-always-done"
+
+[trigger]
+type = "integration_trigger"
+provider = "github"
+name = "pull_request.labeled"
+
+[trigger.selector]
+provider = "github"
+kind = "repository"
+scope = "selected"
+repositories = ["example-org/example-app"]
+
+[trigger.outputs]
+pull_request_url = { type = "trigger_path", path = "trigger.raw.pull_request.html_url" }
+
+[limits]
+max_iterations = 2
+timeout = "45m"
+
+[[stages]]
+id = "review"
+agent = "example-worker"
+prompt = "Review {{pull_request_url}} and post your review."
+params.pull_request_url = { type = "string", required = true }
+outputs.summary = { type = "string", required = true }
+outputs.verdict = { type = "string", enum = ["approved", "needs_changes", "blocked"], required = true }
+
+[[transitions]]
+id = "start"
+type = "conditional"
+from = "trigger"
+to = "review"
+when = { op = "always" }
+params = { pull_request_url = { type = "input", name = "pull_request_url" } }
+
+[[transitions]]
+id = "finish"
+type = "conditional"
+from = "review"
+to = "done"
+when = { op = "always" }

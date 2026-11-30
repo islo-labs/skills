@@ -1,0 +1,65 @@
+# ANTI-EXAMPLE — do not deploy. Implement/verify loop with no bound.
+# Defect: `revise` has no max_iterations and no exhausted fallthrough, so a
+# verifier that keeps saying needs_changes loops until the Line-wide iteration,
+# timeout, or budget guard kills the run, with nothing explicit for a human.
+# A large budget hides the problem instead of bounding it.
+# Corrected counterpart: ../lines-good-examples/issue-to-pr.line.toml
+[line]
+name = "bad-unbounded-review-loop"
+
+[trigger]
+type = "manual"
+
+[limits]
+max_iterations = 40
+timeout = "24h"
+budget_usd = 200
+
+[[stages]]
+id = "implement"
+agent = "example-worker"
+prompt = "Implement {{task}} and open a PR. Address any feedback: {{feedback}}"
+params.task = { type = "string", required = true }
+params.feedback = { type = "string", required = true }
+outputs.summary = { type = "string", required = true }
+outputs.pull_request = { type = "string", required = true }
+
+[[stages]]
+id = "verify"
+agent = "example-worker"
+prompt = "Verify {{pull_request}}."
+params.pull_request = { type = "string", required = true }
+outputs.summary = { type = "string", required = true }
+outputs.verdict = { type = "string", enum = ["verified", "needs_changes"], required = true }
+outputs.feedback = { type = "string", required = false }
+
+[[transitions]]
+id = "start"
+type = "conditional"
+from = "trigger"
+to = "implement"
+when = { op = "always" }
+params = { task = { type = "input", name = "task" }, feedback = { type = "literal", value = "" } }
+
+[[transitions]]
+id = "implemented"
+type = "conditional"
+from = "implement"
+to = "verify"
+when = { op = "always" }
+params = { pull_request = { type = "output", stage = "implement", name = "pull_request" } }
+
+[[transitions]]
+id = "revise"
+type = "conditional"
+from = "verify"
+to = "implement"
+when = { op = "eq", left = { type = "stage", path = "$.outputs.verdict" }, right = { type = "literal", value = "needs_changes" } }
+params = { task = { type = "input", name = "task" }, feedback = { type = "output", stage = "verify", name = "feedback", default = "" } }
+
+[[transitions]]
+id = "verified"
+type = "conditional"
+from = "verify"
+to = "done"
+when = { op = "eq", left = { type = "stage", path = "$.outputs.verdict" }, right = { type = "literal", value = "verified" } }
