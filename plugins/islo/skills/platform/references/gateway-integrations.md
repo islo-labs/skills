@@ -38,7 +38,7 @@ Before using private repos or the GitHub API, check GitHub with the [integration
 
 ## GitLab
 
-Before using private projects or the GitLab API, check `gitlab` with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../factory-lines/references/chat-embeds.md#integration-connect-cards) for cards and waiting. This applies to `glab` commands, REST and GraphQL to `gitlab.com`, and git over HTTPS to `gitlab.com`. `glab` is pre-authenticated; pass `-R <group/project>` with the merge request number, because `glab mr view <URL>` fails outside a checkout. Git to `gitlab.com` needs no credentials. The gateway injects a Bearer token on `gitlab.com/api/v4/*` and `/api/graphql`, and basic `oauth2` auth for git on `gitlab.com`.
+Before using private projects or the GitLab API, check `gitlab` with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../factory-lines/references/chat-embeds.md#integration-connect-cards) for cards and waiting. This applies to `glab` commands, REST and GraphQL to `gitlab.com`, and git over HTTPS to `gitlab.com`.
 
 ## Slack
 
