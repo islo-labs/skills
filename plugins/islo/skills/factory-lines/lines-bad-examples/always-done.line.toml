@@ -1,15 +1,17 @@
 # ANTI-EXAMPLE — do not deploy. `always` edges hide failure.
 # Defect: every edge is `op = "always"`. A crashed `review` stage, or one that
 # returns verdict=blocked, still routes straight to `done`, so the run looks
-# finished with no review posted. The trigger also admits every label.
+# finished with no review posted.
 # Corrected counterpart: ../lines-good-examples/pr-review-on-label.line.toml
 [line]
 name = "bad-always-done"
+description = "Anti-example: a PR review that reports done even when it failed."
 
 [trigger]
 type = "integration_trigger"
 provider = "github"
 name = "pull_request.labeled"
+filters = [{ op = "eq", left = { type = "trigger", path = "$.label.name" }, right = { type = "literal", value = "agent-review" } }]
 
 [trigger.selector]
 provider = "github"

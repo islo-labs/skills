@@ -2,6 +2,7 @@
 # Fix: ../lines-good-examples/final-report.line.toml (one final publication).
 [line]
 name = "bad-inline-report"
+description = "Anti-example: a report Line that never publishes its report."
 [trigger]
 type = "manual"
 [limits]

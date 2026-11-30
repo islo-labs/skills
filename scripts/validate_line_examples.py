@@ -46,6 +46,9 @@ def lint(path: Path, decisions: set[str]) -> list[tuple[str, str]]:
     transitions = line.get("transitions", [])
     problems: list[tuple[str, str]] = []
 
+    if not line.get("line", {}).get("description"):
+        problems.append(("description", "[line] has no one-sentence description of what the Line does"))
+
     limits = line.get("limits", {})
     for key in ("max_iterations", "timeout"):
         if key not in limits:

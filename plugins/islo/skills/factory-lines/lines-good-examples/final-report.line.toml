@@ -5,6 +5,7 @@
 # See README.md for setup and sample outputs.
 [line]
 name = "example-final-report"
+description = "Investigate a question and publish one Knowledge report with the evidence."
 
 [trigger]
 type = "manual"

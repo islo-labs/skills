@@ -7,6 +7,7 @@
 # Corrected counterpart: ../lines-good-examples/nightly-ci-failures.line.toml
 [line]
 name = "bad-sandbox-handoff"
+description = "Anti-example: stages that hand work over through sandbox files."
 
 [trigger]
 type = "schedule"

@@ -5,7 +5,7 @@ description: Design, create, and manage Islo Factories, Machines, reusable Agent
 
 # Islo Factories
 
-A Factory contains Machines, reusable Agents, and Lines. Agents are the execution units for new Lines. A Line connects Agent interactions and routes their results. Managers route a Line between stages.
+A Factory contains Machines, reusable Agents, and Lines. A Machine is a versioned snapshot of your development setup: repositories, toolchains, settings, and allowed outside connections. Every stage starts in a fresh sandbox copied from it; see [What a Machine is](references/machines.md#what-a-machine-is). Agents are the execution units for new Lines. A Line connects Agent interactions and routes their results. Managers route a Line between stages.
 
 For getting started or "what now?", read [first-run.md](references/first-run.md). Inspect what exists, name the user's current step, and offer to do the next step yourself. For verification on an existing preview environment, read [remote-verification.md](references/remote-verification.md). Answer the approach question briefly before offering a Line draft card.
 

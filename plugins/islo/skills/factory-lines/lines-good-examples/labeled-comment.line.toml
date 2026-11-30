@@ -4,6 +4,7 @@
 # a one-stage Line with a result enum. See README.md and references/triggers.md.
 [line]
 name = "example-labeled-comment"
+description = "Post a triage comment on a Linear issue when it gets the islo label."
 
 [trigger]
 type = "integration_trigger"

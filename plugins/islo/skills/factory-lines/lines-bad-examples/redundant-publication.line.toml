@@ -2,6 +2,7 @@
 # Fix: ../lines-good-examples/pr-comment.line.toml (zero Knowledge items).
 [line]
 name = "bad-redundant-publication"
+description = "Anti-example: a PR Line that creates a Knowledge report per stage."
 [trigger]
 type = "manual"
 [limits]

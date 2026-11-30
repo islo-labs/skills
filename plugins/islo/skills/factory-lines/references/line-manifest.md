@@ -146,7 +146,7 @@ concurrency = 3
 - **Output-chosen targets and joins.** A transition can take its target from an earlier stage's output: `to = { type = "output", ... }`, with `allowed` listing the permitted stages and `targets.<stage>.params` binding each one's inputs. `from = ["a", "b"]` joins several stages into one; each join condition must name the stage it reads (`{ type = "stage", stage = "a", path = ... }`).
 - **Output binding defaults.** `{ type = "output", stage = "...", name = "...", default = "" }` supplies a value when the producer did not run, such as an optional branch or the first pass of a loop.
 - **Parallel stages need separate sandboxes.** Stages that run at the same time cannot share a `sandbox_name`; give each its own.
-- **Schedule `inputs` are entry params.** Every key in `[trigger] inputs` must be bound by the `start` transition and declared on the entry stage. A value only a later stage uses, such as `dry_run`, still enters there and is passed forward (see [nightly-ci-failures](../lines-good-examples/nightly-ci-failures.line.toml)).
+- **Run inputs are the entry stage's params.** Schedule `inputs`, webhook body fields, and manual run params must all be bound by the `start` transition and declared on the entry stage, even when that stage is a Decision Agent that ignores them (see [incident-triage](../lines-good-examples/incident-triage.line.toml)). Every key in `[trigger] inputs` follows this rule. A value only a later stage uses, such as `dry_run`, still enters there and is passed forward (see [nightly-ci-failures](../lines-good-examples/nightly-ci-failures.line.toml)).
 
 <!-- validate: line -->
 ```toml

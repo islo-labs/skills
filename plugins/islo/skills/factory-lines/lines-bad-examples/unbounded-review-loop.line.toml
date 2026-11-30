@@ -6,6 +6,7 @@
 # Corrected counterpart: ../lines-good-examples/issue-to-pr.line.toml
 [line]
 name = "bad-unbounded-review-loop"
+description = "Anti-example: an implement/verify loop with no bound."
 
 [trigger]
 type = "manual"

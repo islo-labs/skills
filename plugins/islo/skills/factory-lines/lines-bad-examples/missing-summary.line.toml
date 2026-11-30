@@ -2,6 +2,7 @@
 # Fix: ../lines-good-examples/labeled-comment.line.toml (summary + typed result).
 [line]
 name = "bad-missing-summary"
+description = "Anti-example: a comment stage with no summary output."
 [trigger]
 type = "manual"
 [limits]

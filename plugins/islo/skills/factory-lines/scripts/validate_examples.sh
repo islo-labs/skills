@@ -14,9 +14,11 @@
 # server checks those references after schema validation, so that one error is
 # accepted as proof the schema passed.
 #
-# Set ISLO_EXAMPLE_PROMPT_AGENT and ISLO_EXAMPLE_DECISION_AGENT to existing
-# tenant Agents of those types to validate the bundled good Lines completely:
-# their example Agent names are substituted, and only a clean pass is accepted.
+# Full-contract mode: set ISLO_EXAMPLE_AGENT_MAP to a comma-separated list of
+# example=existing pairs, one per bundled example Agent, for example
+#   example-worker=my-prompt-agent,example-evidence-gate=my-verdict-gate,...
+# Each existing Agent must be the same type with the same Decision question names.
+# Example Agent names are substituted and only a clean pass is accepted.
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -68,9 +70,13 @@ for example in "$here/../lines-good-examples/"*.toml; do
   cp "$example" "$tmp/$name"
   kind="line"
   [[ "$name" == *.agent.toml ]] && kind="agent"
-  if [[ "$kind" == "line" && -n "${ISLO_EXAMPLE_PROMPT_AGENT:-}" && -n "${ISLO_EXAMPLE_DECISION_AGENT:-}" ]]; then
-    sed -e "s/\"example-worker\"/\"$ISLO_EXAMPLE_PROMPT_AGENT\"/g" \
-        -e "s/\"example-evidence-gate\"/\"$ISLO_EXAMPLE_DECISION_AGENT\"/g" "$example" >"$tmp/$name"
+  if [[ "$kind" == "line" && -n "${ISLO_EXAMPLE_AGENT_MAP:-}" ]]; then
+    cp "$example" "$tmp/$name"
+    IFS=',' read -ra pairs <<<"$ISLO_EXAMPLE_AGENT_MAP"
+    for pair in "${pairs[@]}"; do
+      from="${pair%%=*}"; to="${pair#*=}"
+      sed -i "s/\"$from\"/\"$to\"/g" "$tmp/$name"
+    done
     kind="full-line"
   fi
   echo "$kind" > "$tmp/${name%.toml}.kind"

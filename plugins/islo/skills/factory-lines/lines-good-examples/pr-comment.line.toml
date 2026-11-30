@@ -4,6 +4,7 @@
 # that rebinds its target's inputs. Prerequisites and sample outputs: README.md.
 [line]
 name = "example-pr-comment"
+description = "Implement a task, open PRs, and post a review on them."
 
 [trigger]
 type = "manual"

@@ -2,6 +2,7 @@
 # Fix: ../lines-good-examples/labeled-comment.line.toml (selected, issue.labeled).
 [line]
 name = "bad-all-issues"
+description = "Anti-example: label-only Linear intake with all scope, which ignores the label."
 [trigger]
 type = "integration_trigger"
 provider = "linear"
