@@ -9,7 +9,7 @@ What starts a line run, and how to pick and wire it. Field shapes live in `line-
 | `manual` | An operator or the API starts runs; also the right first trigger while a line is under test |
 | `schedule` | Recurring cron-based runs |
 | `webhook` | An external HTTP POST to a line-owned path starts runs |
-| `integration_trigger` | Provider-native GitHub, Slack, or Linear events start runs |
+| `integration_trigger` | Provider-native GitHub, Slack, Linear, or Jira events start runs |
 
 ## Integration triggers
 
@@ -21,6 +21,8 @@ islo factory triggers get slack message.received
 islo factory triggers get github pull_request.opened
 islo factory triggers get linear issue.updated
 islo factory triggers get linear issue.labeled
+islo factory triggers get jira issue.updated
+islo factory triggers get jira islo.requested
 ```
 
 `triggers get` returns the event's payload shape, selector shape, and example filters for that provider. The selector scopes which resources fire the line (channels, repositories, issues); filters drop unwanted payloads with the condition AST; trigger outputs bind payload paths to line inputs. All three appear in the full example in `line-manifest.md`.
@@ -30,6 +32,7 @@ After `triggers get`, ask the user which resource to scope to. Do not copy team,
 | Provider | Ask |
 |----------|-----|
 | Linear | Team, project, and any label/state filter (or all issues in that team/project) |
+| Jira | Project key(s); the site (`cloud_id`) when the workspace has more than one connected site; and how to narrow: `status_changed_to`, `labels_added`, `issue_types`, `statuses` |
 | GitHub | Owner/repo (and which event) |
 | Slack | Workspace and channel |
 
@@ -55,6 +58,73 @@ Validate the **whole** draft, including outputs and transitions. Schema validati
 | Update a title while retaining `islo`, or remove `islo` | No match |
 
 Use the catalog payload shape (`type = "Issue"`, `data.id`, `data.labels` objects with `id` and `name`, and `updatedFrom.labelIds` for updates). Use synthetic local fixtures first. A documentation edit never authorizes deploying a Line or creating/changing real provider issues. See [the complete checklist and examples](line-best-practices.md).
+
+### Jira triggers
+
+Confirm that the Jira site is **Active** under **Settings → Integrations → Atlassian → Workspace → Jira sites**. Use the [integrations skill](../../integrations/SKILL.md#check-connection-status) for the CLI site check. Read the [Jira docs](https://docs.islo.dev/integrations/jira) for connecting and disconnecting a site.
+
+Choose one of the three Jira triggers:
+
+| Trigger | Starts a run when |
+|---|---|
+| `issue.created` | An issue is created |
+| `issue.updated` | An issue changes. Narrow it with `status_changed_to` or `labels_added` |
+| `islo.requested` | A new comment asks for Islo with `/islo` or a reply to Islo. Requires `projects` |
+
+Use the selector fields to narrow which events start a run. An empty field matches everything.
+
+| Field | Matches |
+|---|---|
+| `projects` | The issue's project key, for example `KAN`. Required for `islo.requested` |
+| `cloud_id` | The Jira site. Required when the workspace has more than one connected site |
+| `issue_types` | The issue type name, for example `Bug` |
+| `statuses` | The issue's current status name |
+| `status_changed_to` | `issue.updated` only: the new status name after a status change |
+| `labels_added` | `issue.updated` only: a label that this change added |
+
+For `islo.requested`, write `/islo` as its own word anywhere in a new comment, or reply to a comment from Islo. Keep Jira's mention of Islo in the reply. Typing `@islo` as text does not reach Islo. Plain comments, edited comments, and comments written by apps are ignored. A comment that both replies to Islo and contains `/islo` starts one run.
+
+Every run that a Jira event starts posts **Islo started a run: `<Line name>`** with the run link, then later updates on the same issue. A Line does not need its own “started” comment.
+
+Use `trigger.raw.issue.key` for the issue key and `trigger.raw.site.cloudId` for the site. The docs' minimal trigger runs when an issue is created in `KAN` and exposes `issue_key` and `cloud_id`:
+
+```toml
+[trigger]
+type = "integration_trigger"
+provider = "jira"
+name = "issue.created"
+
+[trigger.selector]
+provider = "jira"
+kind = "site"
+projects = ["KAN"]
+
+[trigger.outputs.issue_key]
+type = "trigger_path"
+path = "trigger.raw.issue.key"
+
+[trigger.outputs.cloud_id]
+type = "trigger_path"
+path = "trigger.raw.site.cloudId"
+```
+
+Check the inclusion and exclusion cases against these semantics. For `issue.updated` with `labels_added = ["islo"]`:
+
+| Case | Expected |
+|---|---|
+| Add label `islo` to an issue | Match |
+| Edit the description of an issue that already has `islo` | No match |
+| Create an issue (`issue.created`) | No match |
+
+For `islo.requested` with `projects = ["KAN"]`:
+
+| Case | Expected |
+|---|---|
+| Add a new `/islo` comment in `KAN` | Match |
+| Reply to an Islo comment in `KAN`, keeping Jira's mention of Islo | Match |
+| Add a plain comment in `KAN` | No match |
+| Edit a comment in `KAN` to add `/islo` | No match |
+| Add a new `/islo` comment in another project | No match |
 
 ## Schedules
 
