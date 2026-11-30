@@ -1,12 +1,14 @@
-# Prompt Agent used by incident-triage.line.toml's `post` stage. It is separate
-# from the read-only investigator on purpose: this Agent is the only one allowed
-# to write, and only one kind of write. Give its Machine's gateway profile an
-# incident.io rule scoped to posting incident updates, and nothing else. Keep the
-# investigator's connections read-only. Replace example-machine with an approved
-# ready Machine and confirm harness/model against the installed catalog.
+# Prompt Agent used by incident-triage.line.toml's `post` stage. It is the only
+# Agent in that Line allowed to write, and only one kind of write.
+# Permissions come from a Machine's gateway profile, not from the Agent: two
+# Agents on one Machine share every rule. So this Agent runs on its OWN Machine,
+# whose gateway profile allows posting incident.io updates and nothing else.
+# The investigator's Machine keeps read-only rules and no incident write rule.
+# Replace example-writer-machine with an approved ready Machine and confirm
+# harness/model against the installed catalog.
 name = "example-incident-poster"
 type = "prompt"
-machine = "example-machine"
+machine = "example-writer-machine"
 harness = "codex"
 model = "openai/gpt-6-sol"
 model_provider = "islo_inference"

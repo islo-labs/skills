@@ -3,6 +3,8 @@
 # The MCP list alone grants no network access: the Machine's gateway profile must
 # allow each host and authenticate it (see references/agents-and-managers.md).
 # Replace the servers with the ones your team uses; keep them read-only.
+# Writes need a different Machine: an Agent gets every gateway rule of its
+# Machine, so never add a write rule here. See incident-poster.agent.toml.
 name = "example-telemetry-investigator"
 type = "prompt"
 machine = "example-machine"
