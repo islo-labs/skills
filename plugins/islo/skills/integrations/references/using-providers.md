@@ -20,6 +20,22 @@ gh pr comment 123 --repo owner/repo --body-file /tmp/pr-comment.md
 gh pr review 123 --repo owner/repo --approve --body-file /tmp/pr-review.md
 ```
 
+## GitLab
+
+When GitLab is connected, git to `gitlab.com` needs no credentials. Call the API with `$GITLAB_TOKEN` in a bearer header:
+
+```bash
+curl -s -H "Authorization: Bearer $GITLAB_TOKEN" "https://gitlab.com/api/v4/projects/group%2Fapp/merge_requests/12" | jq .
+```
+
+The gateway only swaps the placeholder in that header; plain `curl` without it gets 401. Never send `PRIVATE-TOKEN`. `glab` is not installed. A pull request is a merge request: open one with `git push -o merge_request.create`.
+
+For an authorized merge request note, build the body with `jq`. `:id` is the numeric project ID or the URL-encoded path:
+
+```bash
+jq -n --rawfile body /tmp/gitlab-note.md '{body:$body}' | curl -s -X POST "https://gitlab.com/api/v4/projects/group%2Fapp/merge_requests/12/notes" -H "Content-Type: application/json" -H "Authorization: Bearer $GITLAB_TOKEN" --data @- | jq .
+```
+
 ## Linear
 
 Use `$LINEAR_API_KEY` with GraphQL at `https://api.linear.app/graphql`. There is no `linear` CLI. Always build request variables with `jq`; never interpolate comment text into a shell `-d` string. Do not use `issueSearch` or `IssueFilter.identifier`.

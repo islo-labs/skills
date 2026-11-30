@@ -9,7 +9,7 @@ What starts a line run, and how to pick and wire it. Field shapes live in `line-
 | `manual` | An operator or the API starts runs; also the right first trigger while a line is under test |
 | `schedule` | Recurring cron-based runs |
 | `webhook` | An external HTTP POST to a line-owned path starts runs |
-| `integration_trigger` | Provider-native GitHub, Slack, Linear, or Jira events start runs |
+| `integration_trigger` | Provider-native GitHub, GitLab, Slack, Linear, or Jira events start runs |
 
 ## Integration triggers
 
@@ -34,9 +34,42 @@ After `triggers get`, ask the user which resource to scope to. Do not copy team,
 | Linear | Team, project, and any label/state filter (or all issues in that team/project) |
 | Jira | Project key(s); the site (`cloud_id`) when the workspace has more than one connected site; and how to narrow: `status_changed_to`, `labels_added`, `issue_types`, `statuses` |
 | GitHub | Owner/repo (and which event) |
+| GitLab | Project (and which event) |
 | Slack | Workspace and channel |
 
 Check providers used by triggers and tools with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](chat-embeds.md#integration-connect-cards) for cards and waiting.
+
+### GitLab events
+
+Use GitLab events only when GitLab is connected. Check `gitlab` with the [integrations status check](../../integrations/SKILL.md#check-connection-status) (`islo status -o json`). Plain `islo factory triggers list` never shows GitLab, and `islo factory triggers get gitlab ...` returns 404, so a missing catalog entry is not evidence that GitLab is unavailable.
+
+Outside a sandbox, `islo factory triggers list --with-status -o json` lists the GitLab entries for a connected or enabled tenant. The GitLab events are:
+
+- `merge_request.open`, `merge_request.update`, `merge_request.merge`, `merge_request.close`, `merge_request.reopen`. `update` includes pushed commits; `object_attributes.oldrev` is set when commits were pushed.
+- `note.merge_request` and `note.issue`: a new comment on a merge request or issue. Edited comments do not fire them.
+
+`@islo-agent`, or the tenant's GitLab bot username, in a new merge request or issue note is routed by the Islo Manager, as on GitHub. It is not a catalog event: do not subscribe a Line to `note.merge_request` or `note.issue` to handle these mentions.
+
+The selector kind is `project`. Under `scope = "selected"`, list `projects` (paths with namespace, such as `group/sub/app`) or numeric `project_ids`. This trigger, adapted from Islo's suggested `review-mr-verify` Line and scoped to one selected project, binds the merge request URL to the entry input:
+
+```toml
+[trigger]
+type = "integration_trigger"
+provider = "gitlab"
+name = "merge_request.open"
+
+[trigger.selector]
+provider = "gitlab"
+kind = "project"
+scope = "selected"
+projects = ["group/app"]
+
+[trigger.outputs.input]
+type = "trigger_path"
+path = "trigger.raw.object_attributes.url"
+```
+
+Line suggestions describe this input with the kind `gitlab_merge_request_url`. That kind is suggestion metadata, not a manifest field: in `line.toml` the param is `type = "string"`.
 
 ### Linear label-only selection
 
