@@ -1,6 +1,6 @@
 ---
 name: integrations
-description: Check Islo provider connections and use connected integrations. Use before calling GitHub, Linear, Slack, or another external provider from an Islo agent or sandbox, when checking that a Jira site is connected for triggers, and when diagnosing provider authentication failures.
+description: Check Islo provider connections and use connected integrations. Use before calling GitHub, GitLab, Linear, Slack, or another external provider from an Islo agent or sandbox, when checking that a Jira site is connected for triggers, and when diagnosing provider authentication failures.
 ---
 
 # Check and use integrations
@@ -37,6 +37,6 @@ Re-check status before retrying a failed provider call or investigating a trigge
 
 ## Use a connected provider
 
-Read [using-providers.md](references/using-providers.md) for GitHub and Linear commands, gateway credentials, and provider environment variable names. Never look for credentials on disk or run a provider login flow.
+Read [using-providers.md](references/using-providers.md) for GitHub, GitLab, and Linear commands, gateway credentials, and provider environment variable names. Never look for credentials on disk or run a provider login flow.
 
 For gateway profiles, host allow rules, custom APIs, and Islo inference routing, read [gateway-integrations.md](../platform/references/gateway-integrations.md).

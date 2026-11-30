@@ -73,7 +73,7 @@ The plugin ships five skills:
 plugins/islo/skills/
 ├── integrations/             # Check provider connections and use connected providers
 │   ├── SKILL.md
-│   └── references/           # GitHub, Linear, and provider environment variables
+│   └── references/           # GitHub, GitLab, Linear, and provider environment variables
 ├── factory-lines/            # TASK skill: create and operate factory lines
 │   ├── SKILL.md              # router + iron rules
 │   ├── references/           # create-a-line workflow, machines, question shape,
