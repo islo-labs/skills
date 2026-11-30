@@ -1,6 +1,6 @@
 ---
 name: integrations
-description: Check Islo provider connections and use connected integrations. Use before calling GitHub, Linear, Slack, or another external provider from an Islo agent or sandbox, and when diagnosing provider authentication failures.
+description: Check Islo provider connections and use connected integrations. Use before calling GitHub, Linear, Jira, Slack, or another external provider from an Islo agent or sandbox, and when diagnosing provider authentication failures.
 ---
 
 # Check and use integrations
@@ -30,6 +30,8 @@ islo api /integrations/PROVIDER_ID
 Read `tenant.connected` for Tenant scope or `user.connected` for Personal scope. For example, Cursor Jobs need Tenant scope; a Personal connection cannot satisfy that requirement. A failed lookup or a missing or malformed required scope is unknown.
 
 Sandbox identities see Tenant connections. A Personal-only connection may therefore appear missing from a sandbox; the result describes the connection visible to that identity.
+
+For Jira triggers, confirm that a Jira **site** is connected to the workspace: it must be **Active** under **Settings → Integrations → Atlassian → Workspace → Jira sites**. An Atlassian entry in `islo status` alone is not enough. Outside a sandbox, run `islo api /integrations/atlassian/forge/sites` from your own authenticated CLI and find the site in `items` with `state = "active"`; `needs_repair` means it needs reconnecting. Sandbox identities cannot list Jira sites; use the **Jira sites** check in Settings instead. See the [Jira docs](https://docs.islo.dev/integrations/jira#check-that-a-site-is-connected).
 
 Re-check status before retrying a failed provider call or investigating a trigger that did not fire. Connection status does not grant permission for external writes or provider events.
 
