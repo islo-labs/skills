@@ -3,7 +3,8 @@
 # Level: advanced. Final deliverable: one incident update link, ZERO Knowledge items.
 # Teaches: webhook trigger, a cheap Decision gate that skips noise before expensive
 # stages, a Prompt Agent with read-only MCP servers for telemetry, an evidence gate
-# with one retry, honest "unproven" output, and a dry_run the sender cannot flip.
+# with one retry, honest "unproven" output, a separate Agent that holds the only
+# write permission, and a dry_run the sender cannot flip.
 # Adapted from the islo Factory's alert-triage Line. See README.md for setup.
 [line]
 name = "example-incident-triage"
@@ -59,7 +60,9 @@ params.state = { type = "string", required = true }
 
 [[stages]]
 id = "post"
-agent = "example-telemetry-investigator"
+# Not the investigator: reading and writing use different Agents, so the
+# investigator's connections stay read-only.
+agent = "example-incident-poster"
 prompt = """
 Post a short triage brief on incident {{incident_id}} with the incident-io MCP.
 Evidence verdict: {{verdict}}. If it is gap, title the brief "Unproven hypothesis"

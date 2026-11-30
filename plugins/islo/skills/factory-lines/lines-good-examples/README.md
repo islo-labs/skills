@@ -22,7 +22,8 @@ Shared Agents:
 - [worker.agent.toml](worker.agent.toml): Prompt Agent for most stages.
 - [evidence-gate.agent.toml](evidence-gate.agent.toml): Decision Agent that answers "is the cause proven?" (bug and incident triage).
 - [alert-gate.agent.toml](alert-gate.agent.toml): Decision Agent that answers "is this alert worth investigating?" (incident triage).
-- [telemetry-investigator.agent.toml](telemetry-investigator.agent.toml): Prompt Agent with incident.io, ClickHouse, and PostHog MCP servers for logs, traces, and analytics (incident triage).
+- [telemetry-investigator.agent.toml](telemetry-investigator.agent.toml): Prompt Agent with read-only incident.io, ClickHouse, and PostHog MCP servers for logs, traces, and analytics (incident triage).
+- [incident-poster.agent.toml](incident-poster.agent.toml): Prompt Agent whose only permission is posting one incident.io update (incident triage). Writes live in their own Agent so the investigator stays read-only.
 
 Each Line's `[line] description` is the one-sentence answer to "what does this Line do?"; it is what people see in the Lines list. The header comment adds level, deliverable, and what the file teaches.
 
@@ -40,7 +41,7 @@ Rules every row follows, so you can rely on them when adapting one:
 | pr-review-on-label | `repositories`, label name, review focus in the prompt | Fixture payloads for the intended label and for another label (must not match); then one approved label on a test PR | A posted review that has no real `review_url`, or a review of a stale head SHA |
 | nightly-ci-failures | cron, `timezone`, `inputs.repository`/`branch` | Manual run with `dry_run = true`; check `failure_groups` and the would-be issue text; flip to `false` only after approval | Grouping by job name instead of cause; duplicate issues for one cause |
 | docs-drift | cron, `inputs.repository`, `check_command` (your repo's docs/example validator) | Manual run with `dry_run = true` against a branch where you broke one documented flag; the finding must cite the `--help` or schema evidence | A "fixed" PR whose check was never re-run; docs bent to match a product bug |
-| incident-triage | webhook `path`, the incident.io webhook body (`incident_id`, `alert_text`), MCP servers on the investigator, alert-gate criteria | Send a recorded incident payload to a test Line with `dry_run` left as a literal `true`; check the brief and that a test alert is skipped | A plausible cause with no query behind it; `evidence_refs` must let a human rerun every claim |
+| incident-triage | webhook `path`, the incident.io webhook body (`incident_id`, `alert_text`), read-only MCP servers on the investigator, a gateway rule that lets only the poster write incident updates, alert-gate criteria | Send a recorded incident payload to a test Line with `dry_run` left as a literal `true`; check the brief and that a test alert is skipped | A plausible cause with no query behind it; `evidence_refs` must let a human rerun every claim |
 | issue-to-pr | `repositories`, label, branch naming, `budget_usd` from your own estimate | A labeled issue in a sandbox repo; confirm the verifier reruns the new test on base and head | An implementer summary claiming tests pass; verify re-runs them instead |
 | bug-triage-approval | Decision criteria in [evidence-gate.agent.toml](evidence-gate.agent.toml), issue template | Manual run on a known, already-fixed bug; decline at approval to confirm no write | A confident hypothesis graded as proof; the gate exists for this |
 

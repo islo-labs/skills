@@ -1,0 +1,16 @@
+# Prompt Agent used by incident-triage.line.toml's `post` stage. It is separate
+# from the read-only investigator on purpose: this Agent is the only one allowed
+# to write, and only one kind of write. Give its Machine's gateway profile an
+# incident.io rule scoped to posting incident updates, and nothing else. Keep the
+# investigator's connections read-only. Replace example-machine with an approved
+# ready Machine and confirm harness/model against the installed catalog.
+name = "example-incident-poster"
+type = "prompt"
+machine = "example-machine"
+harness = "codex"
+model = "openai/gpt-6-sol"
+model_provider = "islo_inference"
+prompt = "Post one triage update to the named incident with the incident-io MCP server, exactly as the Line stage instructs. Make no other writes: do not change severity, status, assignees, or any other incident. Follow the stage's typed output contract and always return a concise summary, including on a dry run or blocker."
+mcp = [
+  { key = "incident-io", url = "https://mcp.incident.io/mcp" },
+]
