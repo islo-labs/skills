@@ -1,5 +1,19 @@
 # Factory Machines
 
+## What a Machine is
+
+A Machine is the ready-to-work computer every Agent runs on. You describe it once:
+- the repositories to check out
+- capabilities such as `docker` or `browser-use`
+- an Environment with settings and secrets
+- a gateway profile listing which outside hosts, such as provider APIs and MCP servers, it may reach
+
+Islo builds that description into a versioned snapshot. The repositories are checked out, toolchains installed, and builds and tests verified.
+
+Each Line stage, and each chat, then gets its own sandbox started from that snapshot. Every run starts with the same prepared setup, isolated from other runs. Nothing a run does changes the Machine. To change the Machine, update it and build a new version.
+
+A Machine is a copy of your development setup, not of production. Production data is reached from the sandbox through read-only connections that the gateway allows, such as MCP servers for logs, traces, incidents, or analytics. See [incident-triage](../lines-good-examples/incident-triage.line.toml) and its [telemetry Agent](../lines-good-examples/telemetry-investigator.agent.toml). When a Line must write to a production tool, for example posting an incident update, give that write to a separate Agent on a separate Machine whose gateway profile has one narrowly scoped write rule, as [incident-poster](../lines-good-examples/incident-poster.agent.toml) does. Every Agent on a Machine gets all of that Machine's gateway rules, so a write rule on a shared Machine would also reach the investigating Agent. Production deploy credentials do not belong on a Machine that Agents use.
+
 A Factory Machine is a Factory resource with its own version build. Islo runs each build through a product-managed Line. You do not create its `line.toml` or `job.toml`, and you do not use the line creation workflow. Use `islo factory machine`.
 
 An agent that is only creating, updating, building, or deleting a Machine uses the commands below. It does not discover components and it does not post questions. The product Author does that during the build. The sections from "What a component is" through "Questions Author may ask" grant permission to the Machine Author job only.

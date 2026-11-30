@@ -2,6 +2,7 @@
 # Fix: README.md (Choose a workload budget with the requester; keep cost guards.)
 [line]
 name = "bad-copied-five-dollar-cap"
+description = "Anti-example: a multi-stage Line with a copied $5 budget."
 [trigger]
 type = "manual"
 [limits]

@@ -2,6 +2,7 @@
 # Fix: ../lines-good-examples/labeled-comment.line.toml (selected, issue.labeled).
 [line]
 name = "bad-all-issues"
+description = "Anti-example: label-only Linear intake with all scope, which ignores the label."
 [trigger]
 type = "integration_trigger"
 provider = "linear"
@@ -16,6 +17,9 @@ project_ids = []
 states = []
 [trigger.outputs]
 issue_id = { type = "trigger_path", path = "trigger.raw.data.identifier" }
+[limits]
+max_iterations = 3
+timeout = "30m"
 [[stages]]
 id = "comment"
 agent = "example-worker"
@@ -35,4 +39,4 @@ id = "finish"
 type = "conditional"
 from = "comment"
 to = "done"
-when = { op = "always" }
+when = { op = "eq", left = { type = "stage", path = "$.status" }, right = { type = "literal", value = "succeeded" } }

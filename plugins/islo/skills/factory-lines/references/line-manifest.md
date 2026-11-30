@@ -50,7 +50,7 @@ id = "finish"
 type = "conditional"
 from = "review"
 to = "done"
-when = { op = "always" }
+when = { op = "eq", left = { type = "stage", path = "$.status" }, right = { type = "literal", value = "succeeded" } }
 ```
 
 ## Script, Decision, and Prompt Agent stages
@@ -115,7 +115,7 @@ id = "finish"
 type = "conditional"
 from = "investigate"
 to = "done"
-when = { op = "always" }
+when = { op = "eq", left = { type = "stage", path = "$.status" }, right = { type = "literal", value = "succeeded" } }
 ```
 
 ## Run one Agent several times in parallel
@@ -137,6 +137,91 @@ concurrency = 3
 ```
 
 `max_fanout` (default 20) fails the stage when there are more copies. `concurrency` (default 3) limits how many run at once. Each output becomes a list in copy order, so the next stage must declare an array input to receive it. If one copy fails, the other copies still finish, and then the stage fails.
+
+## Where the short schema and the validator differ
+
+`islo schema factory --short` is a summary. When it and `islo factory line validate` disagree, the validator wins: run it on a draft rather than ruling a field out from `--short`. These differences were confirmed against the installed CLI, and the validated block below fails CI if one stops being true.
+
+- **Comparison ops.** `--short` lists `always, eq, ne, contains, not_contains, exists, missing, truthy, falsy, all, any, not`. The validator also accepts `gt`, `gte`, `lt`, and `lte`, for example on a Decision Agent `score`.
+- **Output-chosen targets and joins.** A transition can take its target from an earlier stage's output: `to = { type = "output", ... }`, with `allowed` listing the permitted stages and `targets.<stage>.params` binding each one's inputs. `from = ["a", "b"]` joins several stages into one; each join condition must name the stage it reads (`{ type = "stage", stage = "a", path = ... }`).
+- **Output binding defaults.** `{ type = "output", stage = "...", name = "...", default = "" }` supplies a value when the producer did not run, such as an optional branch or the first pass of a loop.
+- **Parallel stages need separate sandboxes.** Stages that run at the same time cannot share a `sandbox_name`; give each its own.
+- **Run inputs are the entry stage's params.** Schedule `inputs`, webhook body fields, and manual run params must all be bound by the `start` transition and declared on the entry stage, even when that stage is a Decision Agent that ignores them (see [incident-triage](../lines-good-examples/incident-triage.line.toml)). Every key in `[trigger] inputs` follows this rule. A value only a later stage uses, such as `dry_run`, still enters there and is passed forward (see [nightly-ci-failures](../lines-good-examples/nightly-ci-failures.line.toml)).
+
+<!-- validate: line -->
+```toml
+[line]
+name = "schema-drift-probe"
+
+[trigger]
+type = "manual"
+
+[limits]
+max_iterations = 3
+timeout = "30m"
+
+[[stages]]
+id = "plan"
+agent = "skill-example-planner"
+outputs.summary = { type = "string", required = true }
+outputs.stages = { type = "array", items = "string", required = true }
+outputs.confidence = { type = "number", required = true }
+
+[[stages]]
+id = "backend"
+agent = "skill-example-builder"
+sandbox_name = "backend-{{line_run_id}}"
+params.plan = { type = "string", required = true }
+outputs.summary = { type = "string", required = true }
+
+[[stages]]
+id = "ui"
+agent = "skill-example-builder"
+sandbox_name = "ui-{{line_run_id}}"
+params.plan = { type = "string", required = true }
+outputs.summary = { type = "string", required = true }
+
+[[transitions]]
+id = "start"
+type = "conditional"
+from = "trigger"
+to = "plan"
+when = { op = "always" }
+
+[[transitions]]
+id = "build"
+type = "conditional"
+from = "plan"
+to = { type = "output", stage = "plan", name = "stages" }
+allowed = ["backend", "ui"]
+when = { op = "gte", left = { type = "stage", path = "$.outputs.confidence" }, right = { type = "literal", value = 0.7 } }
+targets.backend.params = { plan = { type = "output", stage = "plan", name = "summary", default = "" } }
+targets.ui.params = { plan = { type = "output", stage = "plan", name = "summary", default = "" } }
+
+[[transitions]]
+id = "low-confidence"
+type = "conditional"
+from = "plan"
+to = "done"
+when = { op = "lt", left = { type = "stage", path = "$.outputs.confidence" }, right = { type = "literal", value = 0.7 } }
+
+[[transitions]]
+id = "joined"
+type = "conditional"
+from = ["backend", "ui"]
+to = "done"
+# A join names the stage each condition reads. A branch the plan skipped has no outputs.
+when = { op = "all", conditions = [
+  { op = "any", conditions = [
+    { op = "missing", operand = { type = "stage", stage = "backend", path = "$.outputs.summary" } },
+    { op = "eq", left = { type = "stage", stage = "backend", path = "$.status" }, right = { type = "literal", value = "succeeded" } },
+  ] },
+  { op = "any", conditions = [
+    { op = "missing", operand = { type = "stage", stage = "ui", path = "$.outputs.summary" } },
+    { op = "eq", left = { type = "stage", stage = "ui", path = "$.status" }, right = { type = "literal", value = "succeeded" } },
+  ] },
+] }
+```
 
 ## Policy the schema does not state
 

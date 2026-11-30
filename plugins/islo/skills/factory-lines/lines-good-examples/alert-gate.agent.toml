@@ -1,0 +1,11 @@
+# Decision Agent used by incident-triage.line.toml to drop alerts that need no
+# investigation before any expensive stage runs. Replace example-machine with an
+# approved ready Machine and confirm the model against the installed catalog.
+name = "example-alert-gate"
+type = "decision"
+machine = "example-machine"
+
+[questions.action]
+type = "choice"
+instructions = "The state is the raw text of a production alert or incident. Choose skip for test alerts, duplicates of an incident already being handled, auto-resolved flaps, and alerts outside the services this Line covers. Choose investigate for anything else, and whenever you are unsure."
+criteria = { investigate = "A real, new production problem a developer should understand.", skip = "A test, duplicate, auto-resolved flap, or out-of-scope alert." }

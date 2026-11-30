@@ -1,0 +1,18 @@
+# Prompt Agent used by incident-triage.line.toml's `post` stage. It is the only
+# Agent in that Line allowed to write, and only one kind of write.
+# Permissions come from a Machine's gateway profile, not from the Agent: two
+# Agents on one Machine share every rule. So this Agent runs on its OWN Machine,
+# whose gateway profile allows posting incident.io updates and nothing else.
+# The investigator's Machine keeps read-only rules and no incident write rule.
+# Replace example-writer-machine with an approved ready Machine and confirm
+# harness/model against the installed catalog.
+name = "example-incident-poster"
+type = "prompt"
+machine = "example-writer-machine"
+harness = "codex"
+model = "openai/gpt-6-sol"
+model_provider = "islo_inference"
+prompt = "Post one triage update to the named incident with the incident-io MCP server, exactly as the Line stage instructs. Make no other writes: do not change severity, status, assignees, or any other incident. Follow the stage's typed output contract and always return a concise summary, including on a dry run or blocker."
+mcp = [
+  { key = "incident-io", url = "https://mcp.incident.io/mcp" },
+]
