@@ -19,6 +19,7 @@ and artifact titles, URLs, external IDs, provider/kind, and repository identity.
 It does not search arbitrary run params, user messages, or Manager conversations.
 Normalize PR, repository, and provider URLs into canonical identities before
 searching. For GitHub, use a canonical URL or `owner/repo#number`; `owner/repo`
+also works. For GitLab, use a canonical merge request URL or `!iid`; `group/project`
 also works. Composite fields must belong to the same artifact.
 Keep failed and stopped runs in scope. Reuse results within the task.
 
@@ -37,6 +38,7 @@ Inspect its returned params, origins, and artifacts. Do not continue the fallbac
 A substring match is only a candidate. Verify exact artifact identity first,
 then hydrate only the selected candidate using scoped status and stage reads.
 For GitHub, verify owner/repo and number together on the same artifact.
+For GitLab, verify group/project and merge request iid together on the same artifact.
 Origin is association evidence, not ownership. Multiple valid associations
 remain ambiguous; report them instead of choosing the newest run.
 List artifacts can be truncated; a

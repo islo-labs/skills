@@ -1,12 +1,12 @@
 # Gateway and integrations
 
-Provider credentials without tokens in the sandbox: GitHub, Slack, model providers, custom APIs, gateway profiles.
+Provider credentials without tokens in the sandbox: GitHub, GitLab, Slack, model providers, custom APIs, gateway profiles.
 
 ## Core rule
 
 Do not put provider tokens inside the sandbox by default. Use the `default` gateway profile. The gateway injects credentials on allowed outbound requests at the network layer; real tokens stay in the control plane.
 
-Sandboxes may expose phantom placeholder env vars (`GITHUB_TOKEN`, `SLACK_TOKEN`, values starting `islo_p`). Some tools read them directly; the gateway replaces them on egress. Treat them as placeholders, not secrets.
+Sandboxes may expose phantom placeholder env vars (`GITHUB_TOKEN`, `GITLAB_TOKEN`, `SLACK_TOKEN`, values starting `islo_p`). Some tools read them directly; the gateway replaces them on egress. Treat them as placeholders, not secrets.
 
 ## Flow
 
@@ -36,6 +36,10 @@ For a Line testing an existing preview or external cluster, follow [remote-verif
 
 Before using private repos or the GitHub API, check GitHub with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../factory-lines/references/chat-embeds.md#integration-connect-cards) for cards and waiting. This applies to `gh` commands, REST and GraphQL to allowed hosts, private checkout during `islo use` bootstrap (see the sandboxes reference), and Actions runner registration.
 
+## GitLab
+
+Before using private projects or the GitLab API, check `gitlab` with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../factory-lines/references/chat-embeds.md#integration-connect-cards) for cards and waiting. This applies to `glab` commands, REST and GraphQL to `gitlab.com`, and git over HTTPS to `gitlab.com`. `glab` is pre-authenticated; pass `-R <group/project>` with the merge request number, because `glab mr view <URL>` fails outside a checkout. Git to `gitlab.com` needs no credentials. The gateway injects a Bearer token on `gitlab.com/api/v4/*` and `/api/graphql`, and basic `oauth2` auth for git on `gitlab.com`.
+
 ## Slack
 
 Check Slack with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../factory-lines/references/chat-embeds.md#integration-connect-cards) for cards and waiting. The `default` profile already allows Slack hosts. Do not store a bot token in `islo.yaml`, job params, setup scripts, or sandbox env unless the user explicitly bypasses gateway-managed credentials.
@@ -63,5 +67,6 @@ Users can pass their own tokens. Warn that it weakens the no-token-in-sandbox mo
 
 - Provider call fails: re-check status with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../factory-lines/references/chat-embeds.md#integration-connect-cards) for cards and waiting. Inspect the attached profile with `islo factory machine get <machine-name>`, then use [Gateway](/settings/gateway) to check its destination host rules. Never run `islo gateway ls` inside a sandbox.
 - `Repository not found` or 404 on a private repo: usually GitHub is not connected, or the clone happened outside `islo use` source bootstrap.
+- 404 on a private GitLab project: usually GitLab is not connected.
 - 401 from a provider API: confirm connection and host allow rules before debugging inside the sandbox.
 - Rules changed after sandbox creation: recreate or reconnect the sandbox.
