@@ -1,6 +1,6 @@
 # Bad Line examples — do not deploy
 
-These are intentional anti-examples, not deployment templates. They use the same [documented Agent context](../lines-good-examples/README.md#agent-and-machine-context) as the good examples. Their TOML can parse and even pass schema validation while still expressing the wrong behavior. The validator parses this folder separately, and `scripts/validate_line_examples.py` checks that the structural anti-examples still break the rule they illustrate; it never counts these files as positive deployment examples. No private tenant access is needed to understand or repair them.
+These are intentional anti-examples, not deployment templates. They use the same [documented Agent context](../lines-good-examples/README.md#agent-and-machine-context) as the good examples. Their TOML can parse and even pass schema validation while still expressing the wrong behavior. The validator parses this folder separately, and `scripts/validate_line_examples.py` checks that each anti-example differs from good practice in exactly one way: structural ones break only the rule they illustrate, semantic ones (wrong scope, wrong publication, copied budget) break none; it never counts these files as positive deployment examples. No private tenant access is needed to understand or repair them.
 
 | Bad TOML | Defect and reason | Corrected good counterpart |
 |---|---|---|

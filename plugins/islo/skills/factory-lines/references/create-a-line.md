@@ -51,7 +51,7 @@ id = "finish"
 type = "conditional"
 from = "check"
 to = "done"
-when = { op = "always" }
+when = { op = "eq", left = { type = "stage", path = "$.status" }, right = { type = "literal", value = "succeeded" } }
 ```
 
 Validate and deploy the uniquely named Line, run it with `--param input=...`, and follow [Waiting for line runs you start](wait-for-line-runs.md). Read the final stages for the Agent's semantic `output`, sandbox identity, and approved effects. If observation ends while the run is active, paused, or its status is unknown, leave the temporary Line in place; do not stop the run for cleanup. Once the run is `succeeded` or `failed` and its result is recorded, remove the temporary Line with `islo factory line rm <temporary-name> --force` only if this workflow deployed it, even when the run failed. Removing a Line does not stop its run or delete the run's sandbox, so do not treat Line removal as run or sandbox cleanup. Do not trigger a provider event for this test unless the blueprint approved it.

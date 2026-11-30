@@ -2,9 +2,9 @@
 
 Schema validation cannot see these mistakes: a Line can be schema-valid and
 still loop forever, hide a failure behind an `always` edge to `done`, or skip
-the standard stage summary. Good examples must pass every rule; the anti-examples
-named in EXPECTED_BAD must each break the rule they illustrate, so the pair stays
-contrastive. Run with no arguments from the repository root.
+the standard stage summary. Good examples must pass every rule. Each anti-example must break
+exactly the rule named in EXPECTED_BAD (or none, when its defect is semantic, such
+as a wrong selector scope), so every good/bad pair differs in one way. Run with no arguments from the repository root.
 """
 
 from __future__ import annotations
@@ -57,8 +57,6 @@ def lint(path: Path, decisions: set[str]) -> list[tuple[str, str]]:
         summary = stage.get("outputs", {}).get("summary")
         if not summary or summary.get("type") != "string" or not summary.get("required"):
             problems.append(("stage-summary", f"stage {stage['id']} lacks a required string summary output"))
-        if not stage.get("outputs"):
-            problems.append(("typed-handoff", f"stage {stage['id']} declares no typed outputs"))
 
     for transition in transitions:
         source, target = transition.get("from"), transition.get("to")
@@ -70,6 +68,16 @@ def lint(path: Path, decisions: set[str]) -> list[tuple[str, str]]:
                 problems.append(("bounded-loop", f"back-edge {transition['id']} has no max_iterations"))
         if target == "done" and transition.get("when", {}).get("op") == "always" and "trigger" not in sources:
             problems.append(("no-blind-done", f"{transition['id']} routes to done unconditionally"))
+
+    # A stage reached from another stage must receive its work as typed params,
+    # not by reading files an earlier stage left in a shared sandbox.
+    downstream = {
+        t.get("to") for t in transitions
+        if isinstance(t.get("to"), str) and t.get("from") not in ("trigger", "wait")
+    }
+    for stage in stages:
+        if stage["id"] in downstream and not stage.get("params"):
+            problems.append(("typed-handoff", f"stage {stage['id']} is reached from another stage but declares no params"))
 
     to_wait = any(t.get("to") == "wait" for t in transitions)
     resumes = [t for t in transitions if t.get("from") == "wait" and t.get("type") == "agentic"]
@@ -101,10 +109,15 @@ def main() -> int:
     for path in sorted(BAD.glob("*.line.toml")):
         if f"]({path.name})" not in bad_readme:
             failures.append(f"{path.name}: not listed in lines-bad-examples/README.md")
-    for name, rule in EXPECTED_BAD.items():
-        rules = {r for r, _ in lint(BAD / name, decisions)}
-        if rule not in rules:
-            failures.append(f"bad/{name}: expected to violate [{rule}], found {sorted(rules) or 'none'}")
+    # Each anti-example differs from good practice in exactly one way, so a
+    # reader (or model) learns the defect, not a pile of incidental ones.
+    for path in sorted(BAD.glob("*.line.toml")):
+        rules = {r for r, _ in lint(path, decisions)}
+        expected = {EXPECTED_BAD[path.name]} if path.name in EXPECTED_BAD else set()
+        if rules != expected:
+            failures.append(
+                f"bad/{path.name}: expected structural violations {sorted(expected) or 'none'}, found {sorted(rules) or 'none'}"
+            )
 
     for failure in failures:
         print(f"FAIL {failure}")

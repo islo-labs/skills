@@ -13,6 +13,7 @@ Start from the use case. Pick the closest row, then copy only the pattern you ne
 | Research a question and publish a report | [final-report.line.toml](final-report.line.toml) | starter | manual | 1 Knowledge item | prompt chain, one owning publish stage |
 | Implement a task and review the PRs | [pr-comment.line.toml](pr-comment.line.toml) | intermediate | manual | PRs + comments | array handoff, status-gated transition |
 | File issues for last night's CI failures | [nightly-ci-failures.line.toml](nightly-ci-failures.line.toml) | intermediate | schedule + entry `inputs` | 0–5 issues | no-op skip, `dry_run` input, fanout over a list |
+| Fix docs and examples that drifted from the code or CLI | [docs-drift.line.toml](docs-drift.line.toml) | intermediate | weekly schedule + entry `inputs` | 0–1 PR | read-only check first, repo check command as truth, re-check before the PR |
 | Labeled issue to verified draft PR | [issue-to-pr.line.toml](issue-to-pr.line.toml) | advanced | GitHub `issues.labeled` + label filter | 1 draft PR | evaluator-optimizer loop with a bound and a human fallthrough |
 | Triage a bug report with human approval | [bug-triage-approval.line.toml](bug-triage-approval.line.toml) | advanced | manual | 1 issue after approval | Decision Agent gate, approval at `wait` before a write |
 
@@ -31,6 +32,7 @@ Rules every row follows, so you can rely on them when adapting one:
 |---|---|---|---|
 | pr-review-on-label | `repositories`, label name, review focus in the prompt | Fixture payloads for the intended label and for another label (must not match); then one approved label on a test PR | A posted review that has no real `review_url`, or a review of a stale head SHA |
 | nightly-ci-failures | cron, `timezone`, `inputs.repository`/`branch` | Manual run with `dry_run = true`; check `failure_groups` and the would-be issue text; flip to `false` only after approval | Grouping by job name instead of cause; duplicate issues for one cause |
+| docs-drift | cron, `inputs.repository`, `check_command` (your repo's docs/example validator) | Manual run with `dry_run = true` against a branch where you broke one documented flag; the finding must cite the `--help` or schema evidence | A "fixed" PR whose check was never re-run; docs bent to match a product bug |
 | issue-to-pr | `repositories`, label, branch naming, `budget_usd` from your own estimate | A labeled issue in a sandbox repo; confirm the verifier reruns the new test on base and head | An implementer summary claiming tests pass; verify re-runs them instead |
 | bug-triage-approval | Decision criteria in [evidence-gate.agent.toml](evidence-gate.agent.toml), issue template | Manual run on a known, already-fixed bug; decline at approval to confirm no write | A confident hypothesis graded as proof; the gate exists for this |
 
@@ -49,7 +51,7 @@ The manual report Line takes string input `request`; the manual PR Line takes st
 
 ## Pick the final deliverable first
 
-The `publish-draft` and `review-prs` handoffs require `$.status == "succeeded"` before consuming producer outputs. If `investigate` or `implement` fails, neither handoff matches: the engine invokes failed-stage Manager recovery without resolving the downstream params. Final stages that return an explicit `blocked` result instead take their existing `wait`/Manager path. Trigger entry transitions remain unconditional.
+The `publish-draft` and `review-prs` handoffs require `$.status == "succeeded"` before consuming producer outputs; `review-prs` also requires a non-empty `pull_requests` list, so a "successful" stage that opened nothing cannot reach review. If `investigate` or `implement` fails, neither handoff matches: the engine invokes failed-stage Manager recovery without resolving the downstream params. Final stages that return an explicit `blocked` result instead take their existing `wait`/Manager path. Trigger entry transitions remain unconditional.
 
 Each `wait` retry option explicitly supplies its target's required inputs: `retry-publication` binds the investigator's `draft` and `evidence_refs`, `retry-review` binds the implementer's `pull_requests`, and `retry-comment` binds the run input `issue_id`. These mappings preserve typed values and pass complete contract validation after Agent resolution; do not rely on a previous attempt's params to satisfy a declared transition contract.
 

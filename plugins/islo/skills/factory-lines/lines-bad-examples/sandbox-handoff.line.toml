@@ -1,6 +1,6 @@
 # ANTI-EXAMPLE — do not deploy. Hidden handoff through the shared sandbox.
 # Defect: `collect` writes failures.json to the shared sandbox and `file-issues`
-# reads it back. No stage declares params or outputs, so nothing is validated,
+# reads it back. Apart from summaries, no stage declares params or outputs, so nothing is validated,
 # the Manager and the run page cannot see what was handed over, the no-op case
 # cannot be routed, and a retry may read a stale file. Shared sandboxes are for
 # shared checkouts and build caches, not for the contract between stages.
@@ -21,13 +21,15 @@ timeout = "1h"
 id = "collect"
 agent = "example-worker"
 sandbox_name = "ci-failures-{{line_run_id}}"
-prompt = "Find last night's failed CI runs and write them to /work/failures.json."
+prompt = "Find last night's failed CI runs and write them to /work/failures.json. Return summary."
+outputs.summary = { type = "string", required = true }
 
 [[stages]]
 id = "file-issues"
 agent = "example-worker"
 sandbox_name = "ci-failures-{{line_run_id}}"
-prompt = "Read /work/failures.json and open an issue for each failure."
+prompt = "Read /work/failures.json and open an issue for each failure. Return summary."
+outputs.summary = { type = "string", required = true }
 
 [[transitions]]
 id = "start"
@@ -41,11 +43,11 @@ id = "collected"
 type = "conditional"
 from = "collect"
 to = "file-issues"
-when = { op = "always" }
+when = { op = "eq", left = { type = "stage", path = "$.status" }, right = { type = "literal", value = "succeeded" } }
 
 [[transitions]]
 id = "finish"
 type = "conditional"
 from = "file-issues"
 to = "done"
-when = { op = "always" }
+when = { op = "eq", left = { type = "stage", path = "$.status" }, right = { type = "literal", value = "succeeded" } }
