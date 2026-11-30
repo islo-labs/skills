@@ -2,7 +2,7 @@
 
 Check the provider with the [connection status check](../SKILL.md#check-connection-status) before calling it. Islo sandboxes have gateway-managed credentials injected as environment variables. Phantom tokens are exchanged for real credentials on allowed outbound requests.
 
-Never look for credentials on disk, including `~/.config/`, CLI token files, or provider configuration directories. Never run login flows such as `gh auth login`. Use the injected credentials directly and keep token values out of logs and files.
+Never look for credentials on disk, including `~/.config/`, CLI token files, or provider configuration directories. Never run login flows such as `gh auth login` or `glab auth login`. Use the injected credentials directly and keep token values out of logs and files.
 
 ## GitHub
 
@@ -22,18 +22,19 @@ gh pr review 123 --repo owner/repo --approve --body-file /tmp/pr-review.md
 
 ## GitLab
 
-When GitLab is connected, git to `gitlab.com` needs no credentials. Call the API with `$GITLAB_TOKEN` in a bearer header:
+The `glab` CLI is pre-authenticated when GitLab is connected. Use it directly; git to `gitlab.com` needs no credentials. A pull request is a merge request:
 
 ```bash
-curl -s -H "Authorization: Bearer $GITLAB_TOKEN" "https://gitlab.com/api/v4/projects/group%2Fapp/merge_requests/12" | jq .
+glab mr view 12 -R group/app
+glab mr diff 12 -R group/app
+glab api projects/group%2Fapp/merge_requests/12/discussions
 ```
 
-The gateway only swaps the placeholder in that header; plain `curl` without it gets 401. Never send `PRIVATE-TOKEN`. `glab` is not installed. A pull request is a merge request: open one with `git push -o merge_request.create`.
-
-For an authorized merge request note, build the body with `jq`. `:id` is the numeric project ID or the URL-encoded path:
+For an authorized note, or a merge request from a pushed branch in the checkout:
 
 ```bash
-jq -n --rawfile body /tmp/gitlab-note.md '{body:$body}' | curl -s -X POST "https://gitlab.com/api/v4/projects/group%2Fapp/merge_requests/12/notes" -H "Content-Type: application/json" -H "Authorization: Bearer $GITLAB_TOKEN" --data @- | jq .
+glab mr note 12 -R group/app -m "$(cat /tmp/mr-note.md)"
+glab mr create --title "Fix login" --description "$(cat /tmp/mr-description.md)" --yes
 ```
 
 ## Linear
