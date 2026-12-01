@@ -46,6 +46,7 @@ Use GitLab events only when GitLab is connected. Check `gitlab` with the [integr
 Outside a sandbox, `islo factory triggers list --with-status -o json` lists the GitLab entries for a connected or enabled tenant. The GitLab events are:
 
 - `merge_request.open`, `merge_request.update`, `merge_request.merge`, `merge_request.close`, `merge_request.reopen`. `update` includes pushed commits; `object_attributes.oldrev` is set when commits were pushed.
+- `merge_request.labeled` and `issue.labeled`: a label is added to a merge request or issue, including at open. The payload's `labels` holds only the added labels; filter on `$.labels[*].title`.
 - `note.merge_request` and `note.issue`: a new comment on a merge request or issue. Edited comments do not fire them.
 
 `@islo-agent`, or the tenant's GitLab bot username, in a new merge request or issue note is routed by the Islo Manager, as on GitHub. It is not a catalog event: do not subscribe a Line to `note.merge_request` or `note.issue` to handle these mentions.

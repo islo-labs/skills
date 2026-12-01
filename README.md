@@ -13,7 +13,7 @@ This repo teaches coding agents how to use Islo for:
 - **Knowledge**: tenant memories, skills, and rules for agent steps
 - Sandbox lifecycle: create, connect, exec, pause, resume, stop, delete, snapshots, sharing
 - Built-in agents: Claude Code, Cursor agent, and Codex inside Islo sandboxes
-- Gateway integrations: GitHub, Slack, Islo inference, and provider credentials without copying tokens into the sandbox
+- Gateway integrations: GitHub, GitLab, Slack, Islo inference, and provider credentials without copying tokens into the sandbox
 - SDK usage: programmatic integrations with the generated Islo SDKs
 
 For runnable automation templates, use [`islo-labs/islo-agents`](https://github.com/islo-labs/islo-agents). That repo contains concrete GitHub Actions wrappers, `job.toml` manifests, prompts, and the shared agent harness for PR review, CI babysitting, E2E verification, and task execution.
