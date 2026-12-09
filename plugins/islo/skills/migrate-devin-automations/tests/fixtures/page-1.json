@@ -1,0 +1,12 @@
+{
+  "end_cursor": "cursor/+? &=עברית",
+  "has_next_page": true,
+  "items": [
+    {
+      "actions": [],
+      "automation_id": "auto-z",
+      "name": "סיכום",
+      "triggers": []
+    }
+  ]
+}

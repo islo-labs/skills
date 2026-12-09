@@ -5,6 +5,7 @@ Agent skills and plugin metadata for working with [Islo](https://islo.dev), the 
 This repo teaches coding agents how to use Islo for:
 
 - **Factory lines**: Agent-only multi-stage orchestration with typed transitions, integration triggers, and `islo factory line-run` controls
+- **Devin automation migration**: read-only exports and behavior-based Islo Line drafts with resource reuse, capability checks, and explicit write approval
 - **Run surfaces**: publish knowledge documents, media, live web interfaces, and terminals in line runs
 - **Windows desktop apps**: run, drive (by UI Automation element or coordinates), screenshot, and record GUI apps in Windows sandboxes with `islo-desktop` and agent-desktop
 - **Harness and model selection**: pair Codex / Claude / Cursor to the matching catalog and host (not one shared model list)
@@ -67,10 +68,15 @@ Agents that support the common plugin layout can load `plugins/islo`. Agents tha
 
 ## Contents
 
-The plugin ships five skills:
+The plugin ships these skills:
 
 ```text
 plugins/islo/skills/
+├── migrate-devin-automations/ # TASK skill: export Devin automations into reviewed Line drafts
+│   ├── SKILL.md
+│   ├── references/           # inspection, semantic mapping, sanitized Ricco worked example
+│   ├── scripts/              # GET-only deterministic Devin v3 exporter
+│   └── tests/                # offline mocked API tests and mapping fixtures
 ├── integrations/             # Check provider connections and use connected providers
 │   ├── SKILL.md
 │   └── references/           # GitHub, GitLab, Linear, and provider environment variables
@@ -121,6 +127,7 @@ python3 scripts/validate_integration_guidance.py
 python3 scripts/test_integration_guidance.py
 python3 scripts/validate_surfaces_skill.py
 python3 scripts/test_validate_surfaces_skill.py
+python3 -m unittest discover -s plugins/islo/skills/migrate-devin-automations/tests -p 'test_*.py' -v
 bash scripts/sync_plugin_manifests.sh --check
 bash plugins/islo/skills/factory-lines/scripts/validate_commands.sh
 bash plugins/islo/skills/factory-lines/scripts/validate_examples.sh
