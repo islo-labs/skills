@@ -1,0 +1,76 @@
+{
+  "end_cursor": null,
+  "has_next_page": false,
+  "items": [
+    {
+      "actions": [
+        {
+          "prompt": "Check shrkwv/ricco credential-free vectors and HTTP/PHP endpoints using Docker. Read the repo instructions to discover exact tests and endpoints. Diagnose each failed vector with evidence; distinguish real code breakage from sandbox DNS, allowlist, or network failure. Check for an existing relevant PR before modifying anything. If healthy, open no PR. If a real breakage is proven, make at most one minimal verified PR for this run. Final output: healthy/broken/blocked verdict, per-vector causes, checks run, and PR reference when one exists.",
+          "session_settings": {
+            "docker_required": true,
+            "environment": {},
+            "network_allowlist": [
+              "github.com",
+              "ghcr.io",
+              "registry-1.docker.io",
+              "vectors.example.test"
+            ],
+            "repositories": [
+              "shrkwv/ricco"
+            ],
+            "security_profile": "restricted",
+            "tools": [
+              "git",
+              "docker",
+              "python3",
+              "php"
+            ]
+          },
+          "type": "create_session"
+        }
+      ],
+      "automation_id": "auto-ricco-fixture",
+      "concurrency": 1,
+      "creator": {
+        "id": "user-sanitized",
+        "name": "Example owner"
+      },
+      "enabled": true,
+      "kind": "scheduled",
+      "last_invocation": {
+        "at": "2026-10-05T06:23:00Z",
+        "status": "completed"
+      },
+      "max_acu_limit": 10,
+      "name": "Ricco monthly vector health check",
+      "notifications": [],
+      "output_contract": {
+        "per_vector_causes": true,
+        "pull_request": "optional",
+        "verdict": [
+          "healthy",
+          "broken",
+          "blocked"
+        ]
+      },
+      "run_as": "organization",
+      "timeout_minutes": 60,
+      "triggers": [
+        {
+          "conditions": [],
+          "next_run_at": "2026-11-02T09:23:00+02:00",
+          "rrule": "FREQ=MONTHLY;BYDAY=1MO;BYHOUR=9;BYMINUTE=23;BYSECOND=0",
+          "timezone": "Asia/Jerusalem",
+          "type": "schedule"
+        }
+      ]
+    },
+    {
+      "actions": [],
+      "automation_id": "auto-a",
+      "enabled": false,
+      "name": "Manual audit",
+      "triggers": []
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "assumed": [
+    "runs_on.factory",
+    "runs_on.machine",
+    "reuses",
+    "needs",
+    "starts_when",
+    "steps.2.model",
+    "steps.4.model",
+    "details.environment",
+    "details.gateway",
+    "details.size",
+    "you_get.max_cost_usd",
+    "you_get.max_minutes"
+  ],
+  "creates": [
+    "6 reusable Agents (month-gate, vector-check, diagnose, evidence-gate, pr-publisher, final-verdict)",
+    "1 Line ricco-vector-health",
+    "1 uniquely named temporary manual Line for isolated Agent check, then remove after terminal result"
+  ],
+  "description": "Sanitized proposed blueprint: credential-free vector and HTTP/PHP checks on shrkwv/ricco; classify code defects versus sandbox-network failures; at most one verified minimal PR only for a proven defect. Proposed caps need agreement and live capability validation. Initial scheduled validation uses dry_run=true.",
+  "details": {
+    "environment": {
+      "name": "example-ricco-env",
+      "origin": "existing"
+    },
+    "flow": "month-gate -> vector-check -> diagnose -> evidence-gate -> publisher only for verified broken -> final-verdict. Date skip/healthy -> final directly; blocked -> final blocked then human review; failures -> failed. Same-Machine check+diagnose share workspace; typed verified patch handoff to separate write Machine, reapply and retest before publication. No loops; one attempt/stage, max_iterations 6; 15m check cap within proposed 60m/$5 run cap. Verify schema/catalog + resource reuse, validate manifests, inspect saved definitions, unique isolated Agent check, then manual dry-run of healthy/broken/network/duplicate and schedule inclusion/exclusion fixtures; inspect summaries/handoffs/artifact and zero writes. Separate approval after successful dry-run before scheduled writes.",
+    "gateway": {
+      "auth": "Gateway-managed GitHub/model credentials; read scope for diagnosis, distinct write profile only for publisher; vectors.example.test is a sanitized placeholder requiring actual host discovery.",
+      "host": "github.com, ghcr.io, registry-1.docker.io, vectors.example.test",
+      "name": "example-ricco-read-gateway",
+      "origin": "existing"
+    },
+    "repos": [
+      "shrkwv/ricco"
+    ],
+    "retained_resources": [
+      "example-ricco-env environment",
+      "example-ricco-read-gateway profile",
+      "example-ricco-write-gateway profile",
+      "provider connections"
+    ],
+    "size": "Proposed Docker-capable Linux Machine; confirm repo clone, Docker daemon, Python/PHP, exact vector targets, registries and network/security rules before approval."
+  },
+  "draft": 1,
+  "line": "ricco-vector-health",
+  "manager": "built-in",
+  "needs": [
+    "github",
+    "openai"
+  ],
+  "on_failure": "Date skip -> final skipped. Healthy -> final healthy. Network, permissions, unknown duplicate or unproven cause -> blocked report and human review before writes. Failed stages/exhausted attempts stop failed, never success. One attempt per stage, no repair back-edge; max 6 stage visits, 60m and proposed $5 cap. Human consent is separate from Decision readiness.",
+  "reuses": [
+    "example-ricco-factory (sample inventory assumption)",
+    "example-ricco-read Machine: read-only provider scope for gate/check/diagnose/evidence/final",
+    "example-ricco-write Machine: approved GitHub branch/PR rules for publisher only",
+    "example-ricco-env environment",
+    "example-ricco-read-gateway and example-ricco-write-gateway profiles",
+    "GitHub and model-provider connections (identities to confirm)"
+  ],
+  "runs_on": {
+    "factory": {
+      "name": "example-ricco-factory",
+      "origin": "existing"
+    },
+    "machine": {
+      "name": "example-ricco-read",
+      "origin": "existing"
+    }
+  },
+  "shared_workspace": [
+    [
+      2,
+      3
+    ]
+  ],
+  "starts_when": {
+    "scope": "shrkwv/ricco only; Asia/Jerusalem; cron 23 9 * * 1 plus deterministic scheduled-instant local date gate (Monday, day 1–7); 3–4 extra no-op invocations per month. Confirm installed timezone/instant support.",
+    "text": "Proposed weekly Monday 09:23 invocation, gated to the first Monday monthly; initial manual validation before schedule enablement."
+  },
+  "steps": [
+    {
+      "agent": "ricco-month-gate",
+      "kind": "script",
+      "origin": "new",
+      "purpose": "Intended scheduled instant + dry_run:boolean in; required summary:string, should_run:boolean, skip_reason:string out. Later Mondays end skipped; only first Mondays reach checks."
+    },
+    {
+      "agent": "ricco-vector-check",
+      "kind": "script",
+      "origin": "new",
+      "purpose": "Approved repo + dry_run in; discover and run credential-free vector and HTTP/PHP tests in Docker; summary:string, evidence:object with per-vector results and exact commands out; timeout 15m."
+    },
+    {
+      "agent": "ricco-diagnose",
+      "kind": "prompt",
+      "model": "codex",
+      "origin": "new",
+      "purpose": "Typed evidence in; diagnose code versus DNS/allowlist/network failures without writes. summary:string, verdict:healthy|broken|blocked, causes:object[], patch:string, verified:boolean out; local fix/retest only on proven breakage."
+    },
+    {
+      "agent": "ricco-evidence-gate",
+      "kind": "decision",
+      "origin": "new",
+      "purpose": "Typed diagnosis in; summary:string, readiness:ready|blocked|skip and reasons:string[] out. Healthy skips repair publication; network-only failures block, never masquerade as code defects."
+    },
+    {
+      "agent": "ricco-pr-publisher",
+      "kind": "prompt",
+      "model": "codex",
+      "origin": "new",
+      "purpose": "Verified patch + dry_run + explicit write approval in; recheck duplicate PR by exact cause/repo immediately before push. summary:string, result:dry_run|created|duplicate|blocked, pull_requests:string[] out (max 1). No writes without approved effects or with dry_run=true."
+    },
+    {
+      "agent": "ricco-final-verdict",
+      "kind": "script",
+      "origin": "new",
+      "purpose": "All paths pass typed diagnosis/skip data; required summary:string, verdict:healthy|broken|blocked|skipped, per_vector_causes:object[], checks:string[], pull_requests:string[] (max 1) and one final report artifact out. No PR when healthy."
+    }
+  ],
+  "title": "Ricco monthly vector health check",
+  "updated": [],
+  "you_get": {
+    "max_cost_usd": 5,
+    "max_minutes": 60,
+    "result": "One final report artifact: verdict and per-vector causes/evidence, commands/tests, skipped or blocked reasons, and optional existing/new PR reference. Healthy => no PR; real verified breakage => at most one minimal PR; sandbox-network issues => blocked.",
+    "writes": "Initial dry-run: no external writes. Separately approved write mode may create one branch, minimal commit(s), push and at most one PR in shrkwv/ricco, after duplicate check and successful verification. No comments, notifications, merges, original Devin edits, or live provider test events. Local Docker/test effects and one Islo report artifact only during dry-run. Temporary isolated-check Line deploy/run/removal included; no external effects allowed."
+  }
+}

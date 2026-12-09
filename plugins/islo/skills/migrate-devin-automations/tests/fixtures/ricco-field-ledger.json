@@ -1,0 +1,252 @@
+[
+  {
+    "disposition": "mapped",
+    "path": "",
+    "reason": "Container; children individually accounted below."
+  },
+  {
+    "disposition": "ignored",
+    "path": "/automation_id",
+    "reason": "Migration provenance only; no Devin session API calls."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/name",
+    "reason": "Card title and stable Line purpose."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/enabled",
+    "reason": "Source state recorded; replacement starts dry-run and never enables implicitly."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/kind",
+    "reason": "Schedule semantics with explicit monthly gate."
+  },
+  {
+    "disposition": "ignored",
+    "path": "/creator",
+    "reason": "Source attribution only; no impersonation."
+  },
+  {
+    "disposition": "ignored",
+    "path": "/creator/id",
+    "reason": "Source attribution only; no impersonation."
+  },
+  {
+    "disposition": "ignored",
+    "path": "/creator/name",
+    "reason": "Source attribution only; no impersonation."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/run_as",
+    "reason": "Organization context, subject to approved installed Islo identity semantics."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/max_acu_limit",
+    "reason": "Retain 10 ACU provenance; separate proposed USD 5 requires estimate/agreement; no unit conversion."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/timeout_minutes",
+    "reason": "Proposed 60m cap, enforce only through installed schema."
+  },
+  {
+    "disposition": "unresolved",
+    "path": "/concurrency",
+    "reason": "Source single-flight requirement: confirm installed enforcement; block schedule activation if unavailable."
+  },
+  {
+    "disposition": "ignored",
+    "path": "/last_invocation",
+    "reason": "Historical provenance, not a trigger."
+  },
+  {
+    "disposition": "ignored",
+    "path": "/last_invocation/at",
+    "reason": "Historical provenance, not a trigger."
+  },
+  {
+    "disposition": "ignored",
+    "path": "/last_invocation/status",
+    "reason": "Historical provenance, not a trigger."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/type",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/prompt",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/repositories",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/repositories/0",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/tools",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/tools/0",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/tools/1",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/tools/2",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/tools/3",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/environment",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/security_profile",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/network_allowlist",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/network_allowlist/0",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/network_allowlist/1",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/network_allowlist/2",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "unresolved",
+    "path": "/actions/0/session_settings/network_allowlist/3",
+    "reason": "Sanitized placeholder host: discover actual vector endpoints and allow rules before approval."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/actions/0/session_settings/docker_required",
+    "reason": "Reusable check/diagnose/evidence/publish Agents; each full prompt instruction inspected."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/triggers",
+    "reason": "Monday 09:23 Jerusalem schedule + first-week gate; empty conditions preserved; next-run compared, not deployed as recurrence."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/triggers/0",
+    "reason": "Monday 09:23 Jerusalem schedule + first-week gate; empty conditions preserved; next-run compared, not deployed as recurrence."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/triggers/0/type",
+    "reason": "Monday 09:23 Jerusalem schedule + first-week gate; empty conditions preserved; next-run compared, not deployed as recurrence."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/triggers/0/rrule",
+    "reason": "Monday 09:23 Jerusalem schedule + first-week gate; empty conditions preserved; next-run compared, not deployed as recurrence."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/triggers/0/timezone",
+    "reason": "Monday 09:23 Jerusalem schedule + first-week gate; empty conditions preserved; next-run compared, not deployed as recurrence."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/triggers/0/conditions",
+    "reason": "Monday 09:23 Jerusalem schedule + first-week gate; empty conditions preserved; next-run compared, not deployed as recurrence."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/triggers/0/next_run_at",
+    "reason": "Monday 09:23 Jerusalem schedule + first-week gate; empty conditions preserved; next-run compared, not deployed as recurrence."
+  },
+  {
+    "disposition": "ignored",
+    "path": "/notifications",
+    "reason": "Empty: preserve no external notifications."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/output_contract",
+    "reason": "Final typed verdict, per-vector causes and optional PR, plus required summary."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/output_contract/verdict",
+    "reason": "Final typed verdict, per-vector causes and optional PR, plus required summary."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/output_contract/verdict/0",
+    "reason": "Final typed verdict, per-vector causes and optional PR, plus required summary."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/output_contract/verdict/1",
+    "reason": "Final typed verdict, per-vector causes and optional PR, plus required summary."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/output_contract/verdict/2",
+    "reason": "Final typed verdict, per-vector causes and optional PR, plus required summary."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/output_contract/per_vector_causes",
+    "reason": "Final typed verdict, per-vector causes and optional PR, plus required summary."
+  },
+  {
+    "disposition": "mapped",
+    "path": "/output_contract/pull_request",
+    "reason": "Final typed verdict, per-vector causes and optional PR, plus required summary."
+  }
+]
