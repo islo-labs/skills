@@ -1,6 +1,7 @@
 """Offline behavior tests: never use the network or a provider credential."""
 
 import contextlib
+from http.client import BadStatusLine
 import importlib.util
 import io
 import json
@@ -141,7 +142,7 @@ class ExporterTests(unittest.TestCase):
             self.assertNotIn("Traceback", err)
 
     def test_network_and_timeout_errors_are_safe(self):
-        for error in (URLError(self.sentinel), TimeoutError(self.sentinel)):
+        for error in (URLError(self.sentinel), TimeoutError(self.sentinel), BadStatusLine(self.sentinel)):
             self.mock_http(error=error)
             code, _, err = self.run_cli(["auto-x"])
             self.assertEqual(code, 1)

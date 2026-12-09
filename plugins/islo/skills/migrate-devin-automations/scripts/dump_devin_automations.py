@@ -2,6 +2,7 @@
 """Read-only Devin v3 automation export. Uses only the Python standard library."""
 
 import argparse
+from http.client import HTTPException
 import json
 import os
 import re
@@ -93,7 +94,7 @@ def api_get(base_url, path, api_key, params=None):
             429: "Rate limited; retry later.",
         }.get(exc.code, "Redirect refused; verify the trusted base URL." if 300 <= exc.code < 400 else "Check Devin availability and retry deliberately.")
         raise ExportError(f"Devin GET failed (HTTP {exc.code}). {hint}") from None
-    except (URLError, OSError, ValueError):
+    except (URLError, HTTPException, OSError, ValueError):
         raise ExportError("Devin GET failed: connection, TLS or timeout error; check the base URL and network.") from None
     try:
         data = json.loads(payload.decode("utf-8"), parse_constant=reject_constant)
