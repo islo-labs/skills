@@ -170,5 +170,4 @@ join, leaving the run `stopped` without guaranteeing member success. A later ste
 When group recovery is exhausted, use a structured stop with `outcome`
 (`blocked`, `partial`, `rejected`, or `inconclusive`) and a concrete `reason`, as
 described in the Manager prompt. Confirm `stopped` and the recorded outcome;
-never steer to `fail`. This group policy follows structured stop; the broader
-pre-existing recovery rewrite is tracked separately in ISL-3507.
+never steer to `fail`.
