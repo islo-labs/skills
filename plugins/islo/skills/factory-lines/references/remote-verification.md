@@ -20,7 +20,7 @@ Recommend this flow, adapting stage names to the user's deployment process:
 4. Wait for the endpoint's documented readiness check. Confirm the deployed revision matches the PR before running tests.
 5. Run the repository's API or browser tests against the supplied URL. Return the target, revision, checks, results, and artifact links.
 
-Do not assume a URL file crosses stage sandbox boundaries. Use [Line outputs](line-manifest.md) even when stages use different Machines. Use a Script Agent for deterministic readiness checks and test commands; add a Prompt Agent only when interpretation is needed. If the live Agent and Line schemas cannot express a required contract, report that specific gap and stop dependent deployment. Do not substitute a Job.
+Do not assume a URL file crosses stage sandbox boundaries. Use [Line outputs](line-manifest.md) even when stages use different Machines. Use a Script Agent for deterministic readiness checks and test commands; add a Prompt Agent only when interpretation is needed. Apply the [new-Line capability policy](../SKILL.md#new-line-capability-policy) to any missing schema contract.
 
 ## Configure access without logging in inside the VM
 

@@ -8,13 +8,17 @@ Write a Markdown link alone in its own paragraph to request an embed:
 [Run awaiting your answer](/factories/FACTORY_KEY/runs/lines/RUN_ID?view=question)
 ```
 
-Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIRONMENT_ID`, and `SLUG` with values returned by Islo tools. Use the object's Factory key, including when it differs from the surrounding chat's Factory. URL-encode path segments and filter values. An embed link reads an existing object; it does not create a run, post a question, or grant permission to act.
+Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIRONMENT_ID`, and `SLUG` with values returned by Islo tools. URL-encode path segments and filter values. An embed link reads an existing object; it does not create a run, post a question, or grant permission to act.
+
+Delegation and wake replies are exceptions to run cards: the app shows pending work itself. After a successful start/ask, end the turn without a run card. On wake, use a plain run link without `view` and direct answers to the Questions card above the composer; see [waiting](wait-for-line-runs.md).
+
+`/integrations` and `/settings/integrations` are aliases for chat connect-card recognition. Use `/settings/integrations` for new links because it is the navigable Settings route too.
 
 ## Supported views
 
 | Object | URL | What appears |
 |---|---|---|
-| Integration | `/integrations?connect=linear&view=connect` | Provider logo, description, browser connection status, and Connect dialog |
+| Integration | `/settings/integrations?connect=linear&view=connect` | Provider logo, description, browser connection status, and Connect dialog |
 | Line run | `/factories/FACTORY_KEY/runs/lines/RUN_ID?view=inbox` | Compact row with the current question, stop reason, or artifacts |
 | Line run | `/factories/FACTORY_KEY/runs/lines/RUN_ID?view=card` | Run stages, status, and cost |
 | Run question | `/factories/FACTORY_KEY/runs/lines/RUN_ID?view=question` | The stored question and answer form when the run accepts answers |
@@ -171,7 +175,7 @@ Send at most one card per provider per conversation, including retries and debug
 ```markdown
 To start from Linear labels, connect Linear.
 
-[Linear](/integrations?connect=linear&view=connect)
+[Linear](/settings/integrations?connect=linear&view=connect)
 ```
 
 Integrations belong to the tenant, so use `/integrations`, without a Factory prefix. Use a known preset id, such as `github`, `gitlab`, `slack`, `linear`, `sentry`, `notion`, `atlassian`, `anthropic`, `cursor`, or `openai`. Unknown providers remain plain links. The same URL outside chat opens the dialog on the integrations page.
@@ -207,7 +211,7 @@ This works in any chat that renders Markdown blocks, including plain chats outsi
 
 ## Creation outcomes
 
-After successfully creating or deploying an item, post exactly one card link for it, alone in its own paragraph. Use the name or ID returned by the CLI. For Factory resources, run `islo factory current --output json` with the same Factory selection used for the create or deploy, and use `factory.key`. The CLI does not print an app URL; build the URL from that key and the URL-encoded item name.
+After successfully creating or deploying an item, post exactly one card link for it, alone in its own paragraph. Use the name or ID returned by the CLI. For Factory resources, follow the Factory-key resolution above using the same selection as the operation.
 
 ```markdown
 [linear-standup](/factories/FACTORY_KEY/lines/linear-standup?view=card)

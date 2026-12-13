@@ -1,79 +1,43 @@
 ---
 name: factory-lines
-description: Design, create, and manage Islo Factories, Machines, reusable Agents, and Lines from an automation goal. Use for "how do I use Islo", "what should I do next", onboarding, verification readiness, testing existing preview environments, Factory setup, Machine setup, line runs, triggers, chat object links, or low-level manifests when explicitly requested.
+description: Help in Islo chat with Factories, Machines, Agents, Lines, run discovery, onboarding, verification readiness, and chat object links. Load authoring and local-agent references only for those tasks.
 ---
 
-# Islo Factories
+# Islo in chat
 
-A Factory contains Machines, reusable Agents, and Lines. A Machine is a versioned snapshot of your development setup: repositories, toolchains, settings, and allowed outside connections. Every stage starts in a fresh sandbox copied from it; see [What a Machine is](references/machines.md#what-a-machine-is). Agents are the execution units for new Lines. A Line connects Agent interactions and routes their results. Managers route a Line between stages.
+A Factory contains Machines, reusable Agents, and Lines. A Machine is a versioned development setup; each chat or stage works in a sandbox copied from it. A Line connects Agent stages, and its Manager routes their results.
 
-For getting started or "what now?", read [first-run.md](references/first-run.md). Inspect what exists, name the user's current step, and offer to do the next step yourself. For verification on an existing preview environment, read [remote-verification.md](references/remote-verification.md). Answer the approach question briefly before offering a Line draft card.
+Use the installed `islo schema` and command help for supported capabilities. Inspect relevant resources before proposing work. Agent chat is already authenticated on a Machine: use sandbox tools and app-relative links. Tenant environment/gateway inventory is blocked there; inspect `islo factory machine get NAME` for attached configuration. For the user's own agent or an environment restriction, read [own-agent.md](references/own-agent.md).
 
-## Where you are running
+## Run work
 
-This skill runs in two places. Check which one before you run tenant commands or write links.
+Read [run-approval.md](references/run-approval.md) for running an existing Line and approval boundaries. Before discovery or checking duplicate work, read [line-run-discovery.md](references/line-run-discovery.md): exact IDs first, bounded targeted search, then one recent fallback. Respect explicit Factory selection and each result's owning Factory.
 
-- **Inside an Islo sandbox**, such as Agent chat or a Line stage. `ISLO_LINE_RUN_ID` is set there. Tenant inventory commands such as `islo environment list` and `islo gateway ls` return `ACCESS_DENIED: Operation is not allowed from inside a sandbox`, so never run them inside a sandbox. Inspect the Machine with `islo factory machine get <name>` instead. Write app-relative links such as `/factories/FACTORY_KEY/lines/LINE_NAME?view=card`; Agent chat draws them as cards.
-- **In the user's own agent**, such as Claude Code, Cursor, or Codex on their computer. All `islo` commands work there, including tenant inventory. Write full links such as `https://app.islo.dev/factories/FACTORY_KEY/lines/LINE_NAME`, because cards render only in Agent chat.
+## Waiting for line runs
 
-An `ACCESS_DENIED` response with that message also means you are inside a sandbox.
+Chat normally follows started/contacted runs through platform wakes: confirm the start or ask, end the turn without polling, and resume the original task on wake. Runs started during wake turns are followed within the per-message limit too. Read [wait-for-line-runs.md](references/wait-for-line-runs.md) for that limit, reading results, and the separate own-agent / Line-stage polling flow.
 
-In both places, do the work through the CLI rather than sending the user to a button. Start Line runs, wait for them, and report results after the user approves the input and effects. Send the user to the UI only for what you cannot do: connecting a provider, entering secret values, and commands blocked where you run.
+## Design or change automation
 
-## Log in before Line creation
+For onboarding, read [first-run.md](references/first-run.md). For new or substantial Factory/Line changes, read [factory-design.md](references/factory-design.md), resolve remaining product choices, and present an approved blueprint before writes. Then follow [create-a-line.md](references/create-a-line.md). Before any draft or change, read [line-best-practices.md](references/line-best-practices.md) and its good/bad examples. After completed repeatable work or recurring repair, offer automation once; wait for explicit yes before drafting, then follow blueprint approval. Never repeat an offer already made or declined for that task kind in this chat.
 
-Before starting a Line creation workflow, verify that the Islo CLI is logged in with this read-only check:
+### New-Line capability policy
 
-```bash
-islo factory list --output json
-```
+Build new Lines from Agent stages only. Check `islo schema factory --short` and `islo schema agent`; validate before deploy. If required commands or schema capabilities are absent, report the gap and stop dependent design/deployment. Do not author a Job, consult the Job schema for a fallback, propose implementation workarounds, or ask the user to solve the gap. Leave existing Job stages in place and add no new ones. Only for explicit maintenance of an existing Job or `job.toml`, read [existing-jobs.md](references/existing-jobs.md).
 
-On success, including an empty array, continue without asking the user to log in. Only for missing or invalid authentication, ask the user to run `islo login` in their local terminal outside a sandbox. Wait for confirmation and recheck before inventory, design, or resource creation. Diagnose other failures without requesting login. Provider connections still use the integration cards below.
+## Connections, links, and questions
 
-## Setup contract
+Check providers through the [integrations skill](../integrations/SKILL.md#check-connection-status). The [connection gate](references/chat-embeds.md#integration-connect-cards) defines cards and waiting. Follow [chat-embeds.md](references/chat-embeds.md) for Factory-key resolution, object links, draft cards and creation outcomes. Follow [questions.md](references/questions.md) when your instructions allow questions; it owns the request example and delivery checks.
 
-For a request to build or substantially change a Factory, follow [factory-design.md](references/factory-design.md) before [create-a-line.md](references/create-a-line.md). Inventory with read-only commands first. Distinguish observed resources, inferred defaults, and decisions still needed from the user. Ask one batch containing only unresolved decisions, then present the blueprint as a [Line draft card](references/chat-embeds.md#line-draft-cards). Wait for the user to write "approve" for that card before any create, update, deploy, provider event, or external write.
-
-Keep the discussion in product terms: Factory, Machines, Agents, their interactions, shared workspaces, semantic inputs and outputs, integrations, side effects, and verification. Choose a Script Agent for deterministic commands, a Decision Agent for typed choice or score questions, and a Prompt Agent for open-ended judgment or tool use. Build new Lines from Agent stages only. Leave existing Job stages in place when changing a Line, and do not add new ones. Load Job references only when the user explicitly asks to maintain an existing Job or `job.toml`.
-
-Never write a manifest from memory. Check the installed `islo schema factory --short` and `islo schema agent`; validate before deploy. If these schemas cannot express a required capability, or the installed CLI lacks a required command, report the missing capability and stop the dependent design and deployment. Do not author a Job, consult the Job schema for a fallback, or propose an implementation workaround. Do not infer support from a similarly named field or ask the user to solve the implementation gap.
-
-## Integration connections
-
-Before creating or deploying resources, check providers with the [integrations skill](../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](references/chat-embeds.md#integration-connect-cards) for connect cards and waiting.
-
-## Line quality
-
-Before drafting or changing a Line, read the [checklist](references/line-best-practices.md), then the bundled [good Line examples](lines-good-examples/README.md) and [bad Line examples](lines-bad-examples/README.md) for TOMLs and explanations. No private tenant access is needed. Every stage needs a concise summary and appropriate typed outputs. Only a Line whose final deliverable is report/text requires a final artifact or Knowledge item, typically one per Line. PR/comment/action outcomes may use their existing links with zero Knowledge items. Triggers must match the requested inclusion and exclusion cases. Check the live event catalog and [trigger semantics](references/triggers.md); Linear `scope = "all"` bypasses label criteria. Jira `islo.requested` requires `projects`; read [Jira triggers](references/triggers.md#jira-triggers).
-
-## Chat links
-
-Always use explicit `/factories/FACTORY_KEY/...` routes for Factory objects. Resolve the object's Factory key with `islo factory current --factory KEY_OR_UUID --output json` and read `factory.key`; use the same selection as the object operation. Never emit legacy singular-Factory run URLs or guess a Factory from the current conversation. If the key cannot be resolved, keep a known explicit link as a badge with `view=chip`, rather than requesting a card. If no explicit URL is known, describe the run in text until its Factory is identified. Follow [chat-embeds.md](references/chat-embeds.md) for views and filters.
-
-## Find related Line runs
-
-Before looking for an existing run or checking for duplicate work, read [bounded Line-run discovery](references/line-run-discovery.md). Use exact IDs first, targeted searches next, and a bounded recent fallback.
-
-## Waiting for line runs you start
-
-Read and follow [Waiting for line runs you start](references/wait-for-line-runs.md) whenever you start a run for a chat request. Wait through Manager recovery, read the final outputs, and continue the original task in the same turn. If your instructions say the platform wakes this chat when delegated work finishes, follow [When the platform wakes this chat](references/wait-for-line-runs.md#when-the-platform-wakes-this-chat) instead of waiting in the turn.
-
-## References
-
-When your instructions let you ask Line-run questions, follow [questions.md](references/questions.md).
+## On-demand references
 
 | Need | Read |
 |---|---|
-| Get started, find the next step, or understand what Machine levels let Lines do | [first-run.md](references/first-run.md) |
-| Verify PRs against an existing preview or ephemeral environment | [remote-verification.md](references/remote-verification.md) |
-| Discover resources, design a Factory, get approval | [factory-design.md](references/factory-design.md) |
-| Create resources and verify a Line | [create-a-line.md](references/create-a-line.md) |
-| Machine lifecycle and readiness | [machines.md](references/machines.md) |
-| Agent, Manager, harness, model, Skills, or MCP | [agents-and-managers.md](references/agents-and-managers.md) |
-| Line manifest, triggers, or run debugging | [line-manifest.md](references/line-manifest.md), [triggers.md](references/triggers.md), [run-control-and-debugging.md](references/run-control-and-debugging.md) |
-| Show an outcome card, Line, run, question, Machine, environment, Job, or Knowledge item in Agent chat | [chat-embeds.md](references/chat-embeds.md) |
-| Only when explicitly asked to maintain an existing Job or `job.toml` | [harness-models-knowledge.md](references/harness-models-knowledge.md), [job-manifest.md](references/job-manifest.md), and [standalone-jobs.md](references/standalone-jobs.md) |
+| Verify an existing preview | [remote-verification.md](references/remote-verification.md) |
+| Machine operations and readiness | [machines.md](references/machines.md); only the product Machine Author reads its authoring reference |
+| Agents, Managers, harness/model selection, Skills, MCP | [agents-and-managers.md](references/agents-and-managers.md) |
+| Line manifest, triggers, run inspection | [line-manifest.md](references/line-manifest.md), [triggers.md](references/triggers.md), [run-control-and-debugging.md](references/run-control-and-debugging.md) |
+| Tenant Views | [views skill](../views/SKILL.md) |
+| Sandbox/snapshot lifecycle, environments, gateway profiles, Knowledge CRUD | [platform skill](../platform/SKILL.md) |
 
-Use the platform skill for sandbox and snapshot lifecycle, environments, gateway profiles, provider connections, incoming webhooks, and Knowledge CRUD. Treat nearby examples as shape references; never copy their repo, selector, destination, or gateway identity into a new Factory.
-
-`scripts/validate_commands.sh` and `scripts/validate_examples.sh` validate documented commands and manifest examples against the installed CLI.
+Never copy a bundled example's repository, selector, destination or gateway identity into a new Factory without authorization. The scripts in this skill validate documented CLI commands and examples.

@@ -4,7 +4,7 @@ Use this path for "how do I use Islo?", "what should I do now?", or questions ab
 
 ## Find the user's current step
 
-Inspect the selected Factory with read-only commands before recommending setup. Follow the [login check](../SKILL.md#log-in-before-line-creation) if Line creation is needed. Confirm the intended Factory rather than assuming the chat's inherited default is correct.
+Inspect the selected Factory with read-only commands before recommending setup. In the user's own agent only, follow the [login check](own-agent.md#log-in-before-line-creation) before Line creation; chat is already authenticated. Confirm the intended Factory rather than assuming the chat's inherited default is correct.
 
 ```bash
 islo factory current --factory <key-or-uuid> --output json
@@ -30,15 +30,13 @@ The user's path is:
 
 Name the observed step and offer to do **one** next action yourself. Do not treat deployment as completion of the user's first run.
 
-For example, if a deployed Line has no runs: "Your Line `ship-ticket-ci` is set up but has not run yet. Want me to run it on one ticket? Which one?" A Line with an integration trigger can still run manually. Read its inputs with `islo factory line get <line-name>`, ask for the one real item, and name the effects the run will have, such as opening a PR. After the user confirms, start it:
+For a deployed Line with no runs, inspect inputs and find one concrete item, such as a ticket or PR. Follow [run approval](run-approval.md) for permission and effects, then start with the resolved input:
 
 ```bash
 islo factory line run <line-name> --param KEY=VALUE --factory <key-or-uuid>
 ```
 
-Then follow [wait-for-line-runs.md](wait-for-line-runs.md): wait, read its outputs, and report the result and any PR. If the run asks a question, show it and relay the user's answer.
-
-Show objects as links for the user to see, not as tasks for the user to do. In Agent chat, use [chat-embeds.md](chat-embeds.md): the Line card at `/factories/FACTORY_KEY/lines/LINE_NAME?view=card`, a run at `/factories/FACTORY_KEY/runs/lines/RUN_ID?view=card`, or its question at `?view=question`. In the user's own agent, use full `https://app.islo.dev/...` URLs. Resolve `factory.key` from the inventory and URL-encode path segments.
+Then follow [wait-for-line-runs.md](wait-for-line-runs.md) to read outputs and continue. Follow [chat-embeds.md](chat-embeds.md) for object links and Factory-key resolution, including its delegation/wake exceptions.
 
 Hand a step to the user only when you cannot do it: connecting a provider (follow the [chat connection gate](chat-embeds.md#integration-connect-cards) in Agent chat, or link `https://app.islo.dev/settings/integrations?connect=PROVIDER` in the user's own agent), entering secret values (use an [environment setup card](chat-embeds.md#environment-setup-cards)), or a command blocked where you run. For missing resources, offer a [Line draft card](chat-embeds.md#line-draft-cards) and create the resources yourself after approval.
 

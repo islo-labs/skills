@@ -27,7 +27,9 @@ jobs:
           python3 scripts/test_machine_author_guidance.py
           python3 scripts/validate_chat_links.py
       - name: Validate bounded Line-run discovery guidance
-        run: python3 scripts/test_line_run_discovery.py
+        run: |
+          python3 scripts/test_line_run_discovery.py
+          python3 scripts/test_chat_contract.py
       - name: Test Devin automation migration skill (offline)
         run: python3 -m unittest discover -s plugins/islo/skills/migrate-devin-automations/tests -p 'test_*.py' -v
       - name: Validate Surfaces skill frontmatter and references

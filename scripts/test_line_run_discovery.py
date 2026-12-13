@@ -72,9 +72,9 @@ class LineRunDiscoveryTests(unittest.TestCase):
             "Stop waiting at 45 minutes",
             "Keep waiting through those attempts",
             "Waiting grants no run-control permission",
-            "all three conditions hold",
-            "`trigger_source` as `chat_wake`",
-            "never woken",
+            "default in Islo Agent chat",
+            "`trigger_source` `chat_wake`",
+            "both user and wake-up turns",
         ):
             self.assertIn(required, waiting)
 

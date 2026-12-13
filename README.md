@@ -4,6 +4,7 @@ Agent skills and plugin metadata for working with [Islo](https://islo.dev), the 
 
 This repo teaches coding agents how to use Islo for:
 
+- **Tenant Views**: accessible application bundles, revision-safe publishing, provider reads, and owner-approved API actions
 - **Factory lines**: Agent-only multi-stage orchestration with typed transitions, integration triggers, and `islo factory line-run` controls
 - **Devin automation migration**: read-only exports and behavior-based Islo Line drafts with resource reuse, capability checks, and explicit write approval
 - **Run surfaces**: publish knowledge documents, media, live web interfaces, and terminals in line runs

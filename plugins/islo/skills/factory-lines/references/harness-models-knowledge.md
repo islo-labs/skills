@@ -8,15 +8,7 @@ Do not write field shapes from memory — confirm `model_provider` and env keys 
 
 ## Pairing
 
-| Harness | How the model is reached | How to pick `model` | Required extras |
-|---------|--------------------------|---------------------|-----------------|
-| `codex` | `model_provider` on the step | `GET /inference/models` when using `islo_inference`; native OpenAI ids when using the default | `model_provider = "islo_inference"` for Islo catalog ids |
-| `claude` | `model_provider` on the step | Anthropic ids, or catalog ids that advertise `anthropic_messages` | `model_provider = "islo_inference"` for Islo catalog ids |
-| `cursor` | Cursor cloud via the gateway | `agent --list-models` (Composer, Grok, `auto`, …) — not the Islo catalog | Omit `model_provider`; tenant Cursor key for jobs |
-| `opencode` | Injected `opencode.json` → OpenAI-compatible Islo inference | `GET /inference/models` (bare catalog ids / aliases such as `kimi-k2.7-code`) | Omit `model_provider` |
-| `custom` | Exec-mode only | n/a | User-defined command |
-
-`GET /inference/models` is **not** a shared list. Cursor ids are not in it. Anthropic / `ship-like/…` ids fail on Codex. Catalog Fireworks ids fail on Codex unless `model_provider = "islo_inference"`. OpenCode takes those catalog ids on the OpenAI-compatible base (no `model_provider`).
+Use the canonical [harness/model table](agents-and-managers.md#pair-harnesses-and-models). The following sections describe only the fields and runtime behavior of existing Jobs. Custom harnesses are exec-mode only.
 
 `harness` must be a literal (`codex`, `claude`, `cursor`, or `opencode`) at deploy. `{{harness}}` 422s. Session outputs require one of those four harnesses.
 

@@ -8,7 +8,7 @@ An Agent is reusable across Lines. It belongs to one Factory and uses one Machin
 | Decision | Typed classification or scoring | `questions` with `choice`, `score`, or other kinds exposed by the schema; optional System One model |
 | Prompt | Open-ended judgment, repository work, or tool use | `harness`, `model`, `prompt`, optional effort, Skills, and MCP servers |
 
-Build new Lines from Agent stages only. If `islo schema agent` and `islo schema factory --short` cannot express a required capability, report the missing capability and stop the dependent design and deployment. Do not author a Job or consult the Job schema for a fallback. Leave existing Job stages in place and add no new ones. Read Job references only when the user explicitly asks to maintain an existing Job or `job.toml`.
+Follow the [new-Line capability policy](../SKILL.md#new-line-capability-policy) and use only contracts exposed by the installed Agent and Factory schemas.
 
 ## Agent examples
 

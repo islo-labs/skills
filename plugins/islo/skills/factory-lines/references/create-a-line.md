@@ -2,7 +2,7 @@
 
 Start with [factory-design.md](factory-design.md). This page starts only after the user has approved its complete blueprint. Keep the approved effects checklist nearby while implementing and verifying.
 
-Verify that the Islo CLI is logged in before creating resources, following the skill's [login check](../SKILL.md#log-in-before-line-creation). Request local login only for missing or invalid authentication, then wait for confirmation and recheck.
+In the user's own agent, use the [local authentication check](own-agent.md#log-in-before-line-creation) first. Agent chat is already authenticated.
 
 ## Dependency order
 
@@ -10,12 +10,12 @@ Verify that the Islo CLI is logged in before creating resources, following the s
 2. After approval, check providers with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Complete the [chat connection gate](chat-embeds.md#integration-connect-cards) before creating anything, including a new Factory. Then create the approved Factory if needed and confirm `islo factory current`. Configure tenant-scoped environments and gateway profiles, including explicit allow rules for custom MCP hosts, before creating dependent sandboxes. When a required environment name has no saved value, use an [environment setup card](chat-embeds.md#environment-setup-cards) and wait for the user to reply "finished". Follow the platform gateway reference. Do not put provider tokens in manifests, prompts, or sandbox env.
 3. Create or update each Machine with the approved repositories, capabilities, environment, lifecycle, and gateway profile. Follow [machines.md](machines.md). Inspect the build and wait for a published, usable version before creating or running dependent Agents. A build parked for Author questions is not ready. A failed build is not ready.
 4. Validate and create or update reusable Agents from the live `islo schema agent`. Use a Script Agent for deterministic commands, a Decision Agent for typed choice or score questions, and a Prompt Agent for open-ended judgment or tool use. Confirm each type's supported Machine, commands or questions, harness/model pairing, instructions, Skills, and MCP servers using [agents-and-managers.md](agents-and-managers.md). Prepare a Prompt Agent Manager only if the blueprint calls for one.
-5. Confirm that every new stage uses a reusable Agent. If `islo schema agent` and `islo schema factory --short` cannot express a required snapshot, fan-out with reduction, verification, lifecycle, or contract capability, report the missing capability and stop the dependent design and deployment. Do not author a Job or look for a fallback in the Job schema. Leave existing Job stages in place and add no new ones.
+5. Follow the [new-Line capability policy](../SKILL.md#new-line-capability-policy) and use only contracts exposed by the installed Agent and Factory schemas.
 6. Author the Line using `islo schema factory --short` and [line-manifest.md](line-manifest.md). Agent stages name their reusable Agent and, where shared workspace is intended, their `sandbox_name`. Use only the Agent-stage contract fields exposed by the installed schema. Validate shared-sandbox Machine consistency. Configure Manager, transitions, trigger, limits, and destinations. Validate and deploy the Line **last**.
 
 Before validation, apply the [Line checklist](line-best-practices.md) and use the bundled [good](../lines-good-examples/README.md) and [bad](../lines-bad-examples/README.md) examples. Put concise summary and typed-output instructions in every Agent stage. Only for a final report/text deliverable, assign artifact/Knowledge publication to its owning final stage, typically one item for the Line. PR/comment/action outcomes may use existing result links with zero Knowledge items; do not require per-Agent reports. A promise in the chat reply does not configure future runs. Choose the trigger from the live catalog and verify both a matching input and an excluded input; use [the label-only Linear example](triggers.md#linear-label-only-selection) rather than assuming a labels list narrows all-issues scope.
 
-Check the installed CLI help before invoking create/update commands. If it lacks a required Agent or Manager surface, report the specific missing command or schema field and stop dependent deployment; do not substitute a Job.
+Check installed command help before invoking create/update commands; apply the [capability policy](../SKILL.md#new-line-capability-policy) to missing surfaces.
 
 ## Static validation and isolated run
 
@@ -66,4 +66,4 @@ For run inspection and recovery, use [run-control-and-debugging.md](run-control-
 
 ## Outcome in chat
 
-After the final successful deploy, post exactly one Line outcome card on its own line, using the Factory key from `factory.key` in `islo factory current --output json`: `[LINE_NAME](/factories/FACTORY_KEY/lines/LINE_NAME?view=card)`. URL-encode the name. Follow [chat-embeds.md](chat-embeds.md#creation-outcomes); do not stop at a text-only deployment confirmation.
+Follow [creation outcomes](chat-embeds.md#creation-outcomes) after a successful Line create/deploy.

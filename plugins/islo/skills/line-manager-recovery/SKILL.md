@@ -1,6 +1,6 @@
 ---
 name: line-manager-recovery
-description: Recover a failed Line stage as the Islo Line Manager. Use when a routing turn's context has reason `stage_failed`, to choose between a plain retry, a diagnosed steer, a fresh session, a sandbox replacement, or ending the run as failed.
+description: Recover a failed Line stage as the Islo Line Manager. Use when a routing turn's context has reason `stage_failed`, to choose between a plain retry, a diagnosed steer, a fresh session, a sandbox replacement, or a structured stop with an outcome.
 ---
 
 # Recovering a failed Line stage
@@ -28,51 +28,29 @@ An open question alone does not block steer or retry using the person's answer.
   repeating an identical attempt is allowed.
 - **1 or 2: diagnose and recover.** Find the cause before acting, then change
   something you can name. Never repeat an identical retry here.
-- **3 or more: end the run as failed.** End the turn with
-  `islo factory line-run steer RUN_ID fail --reason "..."`. This ends the run
-  `failed`, preserves the failed stage's error classification, and leaves the
-  run steerable or retryable. If a person must decide first, post a question
-  as described below, then end the turn.
+- **3 or more: structured stop.** End the run with an outcome and evidence as described below. If a person must decide first, post a question using the canonical guide, then end the turn.
 
 If the error can never succeed on a retry (missing credentials, a rejected
 parameter, a policy refusal), skip the remaining plain retries and go straight
-to recovery or ending the run as failed.
+to recovery or a structured stop with an outcome.
 
 ## Ending states
 
-Use `islo factory line-run steer RUN_ID fail --reason "..."` when giving up on
-this run. It takes no stage params. Write the reason in this form:
-
-`<error_code> x <attempt_count> on <stage>; what was tried; PR heads and unpushed-work state; what a person must do`
-
-Include the actual PR head SHAs and whether work is pushed, unpushed, or
-unreachable. The reason is recorded on the timeline. `steer fail` explicitly
-ends the run `failed` regardless of the last stage's status; `steer done` is
-for normal completion, not giving up.
-
-When a person must decide, ask as described in
-[questions.md](../factory-lines/references/questions.md), then end the turn.
+Use a structured stop for blocked, partial, rejected, or inconclusive work. Choose the outcome matching the evidence; for example, a missing dependency is blocked:
 
 ```bash
-islo api -X POST "/factories/$ISLO_FACTORY/line-runs/$ISLO_LINE_RUN_ID/questions" --input - <<'EOF'
-{
-  "questions": [{
-    "id": "recovery",
-    "kind": "single_choice",
-    "prompt": "Which recovery should I try?",
-    "options": [
-      {"id": "retry", "label": "Retry after fixing the blocker"},
-      {"id": "fail", "label": "End the run as failed"}
-    ]
-  }],
-  "briefing": "The build failed twice because the dependency is unavailable. Work is pushed to the PR. I recommend ending this run until access is restored."
-}
+islo api -X POST "/factories/$ISLO_FACTORY/line-runs/RUN_ID/stop" --input - <<'EOF'
+{"outcome":"blocked","reason":"DEPENDENCY_UNAVAILABLE x 5 on build; retries exhausted; PR head SHA pushed; restore dependency access"}
 EOF
 ```
 
-Use `stop` only for an explicit pause or after a posted question. Do not hide
-questions in a stop reason; that does not notify anyone. Never use `stop` to
-give up on a failed stage.
+Write the reason as:
+
+`<error_code> x <attempt_count> on <stage>; what was tried; PR heads and unpushed-work state; what a person must do`
+
+Include actual PR head SHAs and whether work is pushed, unpushed, or unreachable. Confirm the run reached `stopped` with the recorded outcome. The Line stays steerable and failed stages remain retryable. The platform classifies infrastructure and configuration faults during finalization. `steer RUN_ID done` is for normal completion, not giving up.
+
+When a person must decide, follow [questions.md](../factory-lines/references/questions.md), include the decision/evidence/recommendation in `briefing`, then end the turn. Do not hide questions in stop reasons; that does not notify anyone.
 
 ## Diagnose
 

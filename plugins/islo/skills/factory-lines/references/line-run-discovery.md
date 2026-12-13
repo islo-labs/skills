@@ -34,7 +34,7 @@ If targeted searches find no verified match, use at most one recent fallback:
 islo factory line-run list --paged --limit 100 --sort -created_at -o json
 ```
 Retain the selected Factory and any known `--line` on this fallback.
-Inspect its returned params, origins, and artifacts. Do not continue the fallback page.
+Inspect its returned params, origins, and artifacts. Match exact artifact identity first; only when no artifact matches, compare exact run params such as `issue_id` on this fallback page. Params cannot be searched with `--q`. Do not continue the fallback page.
 A substring match is only a candidate. Verify exact artifact identity first,
 then hydrate only the selected candidate using scoped status and stage reads.
 For GitHub, verify owner/repo and number together on the same artifact.
