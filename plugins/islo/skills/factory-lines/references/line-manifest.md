@@ -131,7 +131,7 @@ When the user's prompt says how many copies or which items, have an earlier stag
 [[stages]]
 id = "review"
 agent = "reviewer"
-prompt = "Use the declared stage params and return the declared outputs."
+prompt = "Use the declared params. Return a concise summary and all declared typed outputs."
 fanout = { type = "output", stage = "plan", name = "repos" }
 max_fanout = 20
 concurrency = 3
@@ -139,96 +139,21 @@ concurrency = 3
 
 `max_fanout` (default 20) fails the stage when there are more copies. `concurrency` (default 3) limits how many run at once. Each output becomes a list in copy order, so the next stage must declare an array input to receive it. If one copy fails, the other copies still finish, and then the stage fails.
 
-## Where the short schema and the validator differ
+## Check the schema against the validator
 
-`islo schema factory --short` is a summary. When it and `islo factory line validate` disagree, the validator wins: run it on a draft rather than ruling a field out from `--short`. These differences were confirmed against the installed CLI, and the validated block below fails CI if one stops being true.
+`islo schema factory --short` is a summary. When it and `islo factory line validate` disagree, the validator wins: run it on a draft rather than ruling a field out from `--short`. CLI versions differ; the composed parallel example below probes these capabilities during validation.
 
 - **Comparison ops.** `--short` lists `always, eq, ne, contains, not_contains, exists, missing, truthy, falsy, all, any, not`. The validator also accepts `gt`, `gte`, `lt`, and `lte`, for example on a Decision Agent `score`.
-- **Output-chosen targets and joins.** A transition can take its target from an earlier stage's output: `to = { type = "output", ... }`, with `allowed` listing the permitted stages and `targets.<stage>.params` binding each one's inputs. `from = ["a", "b"]` joins several stages into one; each join condition must name the stage it reads (`{ type = "stage", stage = "a", path = ... }`).
+- **Output-chosen targets and joins (exposed by current CLI).** A transition can take its target from an earlier stage's output: `to = { type = "output", ... }`, with `allowed` listing the permitted stages and `targets.<stage>.params` binding each one's inputs. `from = ["a", "b"]` joins several stages into one; each join condition must name the stage it reads (`{ type = "stage", stage = "a", path = ... }`).
 - **Output binding defaults.** `{ type = "output", stage = "...", name = "...", default = "" }` supplies a value when the producer did not run, such as an optional branch or the first pass of a loop.
 - **Parallel stages need separate sandboxes.** Stages that run at the same time cannot share a `sandbox_name`; give each its own.
 - **Run inputs are the entry stage's params.** Schedule `inputs`, webhook body fields, and manual run params must all be bound by the `start` transition and declared on the entry stage, even when that stage is a Decision Agent that ignores them (see [incident-triage](../lines-good-examples/incident-triage.line.toml)). Every key in `[trigger] inputs` follows this rule. A value only a later stage uses, such as `dry_run`, still enters there and is passed forward (see [nightly-ci-failures](../lines-good-examples/nightly-ci-failures.line.toml)).
-
-<!-- validate: line -->
-```toml
-[line]
-name = "schema-drift-probe"
-
-[trigger]
-type = "manual"
-
-[limits]
-max_iterations = 3
-timeout = "30m"
-
-[[stages]]
-id = "plan"
-agent = "skill-example-planner"
-outputs.summary = { type = "string", required = true }
-outputs.stages = { type = "array", items = "string", required = true }
-outputs.confidence = { type = "number", required = true }
-
-[[stages]]
-id = "backend"
-agent = "skill-example-builder"
-sandbox_name = "backend-{{line_run_id}}"
-params.plan = { type = "string", required = true }
-outputs.summary = { type = "string", required = true }
-
-[[stages]]
-id = "ui"
-agent = "skill-example-builder"
-sandbox_name = "ui-{{line_run_id}}"
-params.plan = { type = "string", required = true }
-outputs.summary = { type = "string", required = true }
-
-[[transitions]]
-id = "start"
-type = "conditional"
-from = "trigger"
-to = "plan"
-when = { op = "always" }
-
-[[transitions]]
-id = "build"
-type = "conditional"
-from = "plan"
-to = { type = "output", stage = "plan", name = "stages" }
-allowed = ["backend", "ui"]
-when = { op = "gte", left = { type = "stage", path = "$.outputs.confidence" }, right = { type = "literal", value = 0.7 } }
-targets.backend.params = { plan = { type = "output", stage = "plan", name = "summary", default = "" } }
-targets.ui.params = { plan = { type = "output", stage = "plan", name = "summary", default = "" } }
-
-[[transitions]]
-id = "low-confidence"
-type = "conditional"
-from = "plan"
-to = "done"
-when = { op = "lt", left = { type = "stage", path = "$.outputs.confidence" }, right = { type = "literal", value = 0.7 } }
-
-[[transitions]]
-id = "joined"
-type = "conditional"
-from = ["backend", "ui"]
-to = "done"
-# A join names the stage each condition reads. A branch the plan skipped has no outputs.
-when = { op = "all", conditions = [
-  { op = "any", conditions = [
-    { op = "missing", operand = { type = "stage", stage = "backend", path = "$.outputs.summary" } },
-    { op = "eq", left = { type = "stage", stage = "backend", path = "$.status" }, right = { type = "literal", value = "succeeded" } },
-  ] },
-  { op = "any", conditions = [
-    { op = "missing", operand = { type = "stage", stage = "ui", path = "$.outputs.summary" } },
-    { op = "eq", left = { type = "stage", stage = "ui", path = "$.status" }, right = { type = "literal", value = "succeeded" } },
-  ] },
-] }
-```
 
 ## Policy the schema does not state
 
 - Omit `[manager]` for the built-in Manager. Legacy `[agent.instructions]` is valid only without `[manager]`. Agentic transition instructions apply to that transition. Reusable Agent prompts live in the Agent configuration; optional Agent-stage overrides live in the Line.
 - A line declares identity, what starts a run, Agent interactions, and routing. Prefer a reusable Script Agent for deterministic commands, a Decision Agent for typed choice or score questions, and a Prompt Agent for open-ended judgment or tool use. Harness and model belong only to Agent types that expose them in `islo schema agent`.
-- Agent-stage contracts vary by Agent type and installed CLI version. Use only the `params`, `outputs`, and transition bindings exposed by `islo schema factory --short`. Check `islo schema agent` as well. If these schemas cannot express a required capability, report the missing capability and stop the dependent design and deployment. Do not author a Job or consult the Job schema for a fallback. New Lines use Agent stages only; leave existing Job stages in place and add no new ones.
+- Agent-stage contracts vary by Agent type and installed CLI version. Inspect `params`, `outputs`, and transition bindings with `islo schema factory --short` and `islo schema agent`. If the summary omits a required field, validate a draft as described above before concluding that it is unavailable. If validation cannot express the capability, report it and stop dependent design and deployment. Do not author a Job or consult the Job schema for a fallback. New Lines use Agent stages only; leave existing Job stages in place and add no new ones.
 - Agent stages with the same `sandbox_name` share one Machine-backed filesystem for that Line run, but keep separate sessions. Every Agent sharing that sandbox must use the same Machine; validate this before deploy. Shared sandboxes are for sequential stages: parallel group members must have different names, including when they use the same Agent.
 - Line run schedules live in `[trigger]`; a line run schedule created any other way is reverted on the next line deploy. Factory Machine refresh schedules are separate and live in the Machine spec (see `machines.md`).
 - Follow the complete dependency and deploy order in [create-a-line.md](create-a-line.md).
@@ -266,35 +191,39 @@ name = "parallel-review"
 [trigger]
 type = "manual"
 
+[limits]
+max_iterations = 12
+timeout = "30m"
+
 [[stages]]
 id = "plan"
 agent = "implementer"
-prompt = "Use the declared stage params and return the declared outputs."
+prompt = "Use the declared params. Return a concise summary and all declared typed outputs."
 params = { input = { type = "string", default = "Plan the work" } }
-outputs = { run = { type = "array", items = "string" } }
+outputs = { run = { type = "array", items = "string" }, summary = { type = "string" }, confidence = { type = "number" } }
 
 [[stages]]
 id = "backend"
 agent = "implementer"
-prompt = "Use the declared stage params and return the declared outputs."
+prompt = "Use the declared params. Return a concise summary and all declared typed outputs."
 sandbox_name = "backend-{{line_run_id}}"
 params = { input = { type = "string" } }
-outputs = { output = { type = "string" } }
+outputs = { output = { type = "string" }, summary = { type = "string" } }
 
 [[stages]]
 id = "ui"
 agent = "implementer"
-prompt = "Use the declared stage params and return the declared outputs."
+prompt = "Use the declared params. Return a concise summary and all declared typed outputs."
 sandbox_name = "ui-{{line_run_id}}"
 params = { input = { type = "string" } }
-outputs = { output = { type = "string" } }
+outputs = { output = { type = "string" }, summary = { type = "string" } }
 
 [[stages]]
 id = "review"
 agent = "reviewer"
-prompt = "Use the declared stage params and return the declared outputs."
+prompt = "Use the declared params. Return a concise summary and all declared typed outputs."
 params = { backend = { type = "string" }, ui = { type = "string" } }
-outputs = { needs_changes = { type = "boolean" } }
+outputs = { needs_changes = { type = "boolean" }, summary = { type = "string" } }
 
 [[transitions]]
 id = "start"
@@ -308,21 +237,38 @@ id = "implement"
 type = "conditional"
 from = "plan"
 to = ["backend", "ui"]
-when = { op = "always" }
+when = { op = "gte", left = { type = "stage", path = "$.outputs.confidence" }, right = { type = "literal", value = 0.7 } }
 params = { input = { type = "literal", value = "Implement the plan" } }
 targets.ui.params = { input = { type = "literal", value = "Implement the UI" } }
+
+[[transitions]]
+id = "low-confidence"
+type = "conditional"
+from = "plan"
+to = "done"
+when = { op = "lt", left = { type = "stage", path = "$.outputs.confidence" }, right = { type = "literal", value = 0.7 } }
 
 [[transitions]]
 id = "join-review"
 type = "conditional"
 from = ["backend", "ui"]
 to = "review"
-when = { op = "always" }
+when = { op = "all", conditions = [
+  { op = "any", conditions = [
+    { op = "missing", operand = { type = "stage", stage = "backend", path = "$.outputs.summary" } },
+    { op = "eq", left = { type = "stage", stage = "backend", path = "$.status" }, right = { type = "literal", value = "succeeded" } },
+  ] },
+  { op = "any", conditions = [
+    { op = "missing", operand = { type = "stage", stage = "ui", path = "$.outputs.summary" } },
+    { op = "eq", left = { type = "stage", stage = "ui", path = "$.status" }, right = { type = "literal", value = "succeeded" } },
+  ] },
+] }
 params = { backend = { type = "output", stage = "backend", name = "output", default = "No backend work" }, ui = { type = "output", stage = "ui", name = "output", default = "No UI work" } }
 
 [[transitions]]
 id = "revise-ui"
 type = "conditional"
+max_iterations = 2
 from = "review"
 to = "ui"
 when = { op = "truthy", operand = { type = "stage", path = "$.outputs.needs_changes" } }
@@ -355,12 +301,16 @@ invalid pick fails with `TRANSITION_PARAMS_INVALID`.
 
 Every group needs a join whose `from` includes all fixed members or all `allowed`
 stages. A join condition must name the stage it reads, for example
-`{ type = "stage", stage = "ui", path = "$.status" }`. After a group, only joins
-covering all members that ran are candidates; an exact match wins, otherwise
+`{ type = "stage", stage = "ui", path = "$.status" }`. After success, eligible
+unconditional branch continuations run before the full join. For join selection,
+only joins covering all members that ran are candidates; an exact match wins, otherwise
 multiple candidates fail with `ambiguous_transition`. No matching join parks
 with all member results.
 
-An output param binding may set `default`, used when the source has no outputs.
+An output param binding may set `default`. Transition params use it when the
+producer has no retained outputs or a successful producer omitted that output;
+a published `null` stays `null`. Selector and fanout bindings keep strict
+missing-output checks.
 Without a default, the source must be guaranteed to have run on that route.
 The defaults above also permit a first visit that selects only UI.
 

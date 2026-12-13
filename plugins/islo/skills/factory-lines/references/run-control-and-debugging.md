@@ -16,7 +16,7 @@ islo factory line-run ask <run-id> --message "<question>"
 islo factory line-run agent-turn <run-id> --stage-name <stage> --message "<message>"
 ```
 
-- `stop` parks single-stage work resumably; during a parallel group it lets running members finish, skips the join, and leaves the run `stopped` with an open control window for `steer`.
+- `stop` interrupts in-flight work and parks the run resumably. During a group it drains member results and skips the join, leaving the run `stopped` without guaranteeing member success; `steer` can resume it.
 - `retry` reruns the latest failed stage, or only the failed group members with each member’s own params, and continues the line. No flags; the failed stage is implied.
 - `steer` sends a stopped or finished run back to a named stage. Steering an active run returns 409; stop first, then steer. `--param` overrides merge over the stage's last attempt params and are type-coerced against the job manifest; unset params are inherited.
 - An open question alone does not block `steer` or `retry`. The Manager may interpret the person's exact free-text chat message as their answer and route accordingly. Never invent an answer without user input or dismiss remaining questions merely to route. For question delivery and reply handling, see [questions.md](questions.md).
@@ -94,6 +94,6 @@ Group failures skip conditional routes, including fail-fast. Inspect the decisio
 `routing_context.stage_results` for every member and `failed_stages` for
 `{stage, error_code, reason}`. Retry only reruns failures with their own params.
 No covering join parks with every result for the Manager. Stop during a group
-lets running members finish without running the join, leaves the run `stopped`,
-and a later steer continues it. Group active time counts once, first start to
+interrupts active work, drains member results and skips the join, leaving the run
+`stopped` without guaranteeing successful members. A later steer continues it. Group active time counts once, first start to
 last result, while each member adds an iteration.

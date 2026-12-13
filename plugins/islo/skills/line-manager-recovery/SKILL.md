@@ -164,5 +164,11 @@ positive count or non-empty list for one Agent stage, replacing manifest
 fanout for that visit and respecting `max_fanout` and `concurrency`. Retry
 reuses that override; a later steer without it uses the manifest again.
 
-Stop during a group lets running members finish, skips the join, and leaves the
-run `stopped`. A later steer continues it.
+Stop during a group interrupts active work, drains member results and skips the
+join, leaving the run `stopped` without guaranteeing member success. A later steer continues it.
+
+When group recovery is exhausted, use a structured stop with `outcome`
+(`blocked`, `partial`, `rejected`, or `inconclusive`) and a concrete `reason`, as
+described in the Manager prompt. Confirm `stopped` and the recorded outcome;
+never steer to `fail`. This group policy follows structured stop; the broader
+pre-existing recovery rewrite is tracked separately in ISL-3507.
