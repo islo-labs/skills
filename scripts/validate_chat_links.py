@@ -35,6 +35,7 @@ CARDS = (
     Card("Chat", r"/factories/agent/chat/[^/]+", ("card",)),
     Card("Integration", r"/(?:settings/)?integrations", ("connect",), ("connect",)),
     Card("MCP server", r"/(?:settings/)?integrations", ("mcp",), ("connect", "url")),
+    Card("Gateway profile", r"/settings/gateway/[^/]+", ("card",)),
     Card("Environment", r"/settings/environments/[^/]+", ("card",)),
     Card("Machine", r"/factories/[^/]+/machines/[^/]+", ("card",)),
     Card("Job", r"/factories/[^/]+/jobs/[^/]+", ("card",)),
