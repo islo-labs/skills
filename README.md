@@ -7,6 +7,7 @@ This repo teaches coding agents how to use Islo for:
 - **Factory lines**: Agent-only multi-stage orchestration with typed transitions, integration triggers, and `islo factory line-run` controls
 - **Devin automation migration**: read-only exports and behavior-based Islo Line drafts with resource reuse, capability checks, and explicit write approval
 - **Run surfaces**: publish knowledge documents, media, live web interfaces, and terminals in line runs
+- **Views**: author and publish tenant-owned web applications with `islo view`, including the runtime SDK and approval boundaries
 - **Windows desktop apps**: run, drive (by UI Automation element or coordinates), screenshot, and record GUI apps in Windows sandboxes with `islo-desktop` and agent-desktop
 - **Harness and model selection**: pair Codex / Claude / Cursor to the matching catalog and host (not one shared model list)
 - **Jobs**: maintenance of existing Jobs or `job.toml` only when explicitly requested; no fallback for new Lines
@@ -90,6 +91,9 @@ plugins/islo/skills/
 ├── surfaces/                 # TASK skill: publish knowledge and live interfaces
 │   ├── SKILL.md              # router
 │   └── references/           # readiness, media embeds, and self-contained HTML
+├── views/                    # TASK skill: author and publish tenant-owned Views
+│   ├── SKILL.md              # target selection, workflow, security rules
+│   └── references/           # build and publish, runtime SDK and capabilities
 └── platform/                 # REFERENCE skill: Islo infrastructure
     ├── SKILL.md
     └── references/           # sandboxes and snapshots, gateway integrations,
