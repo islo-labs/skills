@@ -265,6 +265,6 @@ After successfully creating or deploying an item, post exactly one card link for
 [linear-standup](/factories/FACTORY_KEY/lines/linear-standup?view=card)
 ```
 
-Use the same rule for Agents (`/factories/FACTORY_KEY/agents/AGENT_NAME?view=card`), Machines, explicitly requested standalone Jobs, and Knowledge items. Environments belong to the tenant: use their returned ID at `/settings/environments/ENVIRONMENT_ID?view=card`, with no Factory prefix. Do not post a success card when creation failed, repeat the same card in a list or sentence, or add follow-up suggestion chips.
+Use the same rule for Agents (`/factories/FACTORY_KEY/agents/AGENT_NAME?view=card`), Machines (`/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card`), explicitly requested standalone Jobs (`/factories/FACTORY_KEY/jobs/JOB_NAME?view=card`), and Knowledge items (`/factories/FACTORY_KEY/knowledge/SLUG?view=card`). Environments belong to the tenant: use their returned ID at `/settings/environments/ENVIRONMENT_ID?view=card`, with no Factory prefix. Do not post a success card when creation failed, repeat the same card in a list or sentence, or add follow-up suggestion chips.
 
 Run it now opens the existing run dialog so the user can choose version, region, and inputs. A Line without an active version cannot run. Starting a Line from its card keeps the conversation open and shows run progress with Open run.
