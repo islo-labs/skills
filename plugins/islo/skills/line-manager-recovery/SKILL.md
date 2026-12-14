@@ -124,6 +124,29 @@ reach the agent.
 
 Never discard pushed commits, PR branches, or stage outputs.
 
+## Parallel group failures
+
+A failed member of a parallel group skips conditional routes, including
+fail-fast, so you always get the turn. Read `routing_context.failed_stages`
+(`{stage, error_code, reason}`) and `stage_results` (every member). More than
+one member can fail, so do not assume the last listed stage is the only one.
+
+- Apply the policy above to each failed member. `retry` reruns every failed
+  member with its own params and keeps successful siblings' results.
+- To change only some members, steer just those; their siblings keep their
+  results. Give each member its own instructions in one multi-stage steer.
+- A join waits while any stage in its `from` has a failed latest result. If
+  backend was steered and UI is still failed, retry UI; review then gets
+  backend's newest output.
+- When no join covers the members that ran, the run parks with every result;
+  steer the next stage yourself.
+- When recovery is exhausted, use a structured stop with an `outcome`
+  (`blocked`, `partial`, `rejected`, or `inconclusive`) and a concrete `reason`,
+  as the Manager prompt describes.
+
+Command forms and limits are in
+[run controls](../factory-lines/references/run-control-and-debugging.md#parallel-groups).
+
 ## Limits
 
 This policy is advisory. The Line's `max_iterations` limit is the backstop, and
