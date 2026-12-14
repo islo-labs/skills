@@ -124,50 +124,31 @@ reach the agent.
 
 Never discard pushed commits, PR branches, or stage outputs.
 
+## Parallel group failures
+
+A failed member of a parallel group skips conditional routes, including
+fail-fast, so you always get the turn. Read `routing_context.failed_stages`
+(`{stage, error_code, reason}`) and `stage_results` (every member). More than
+one member can fail, so do not assume the last listed stage is the only one.
+
+- Apply the policy above to each failed member. `retry` reruns every failed
+  member with its own params and keeps successful siblings' results.
+- To change only some members, steer just those; their siblings keep their
+  results. Give each member its own instructions in one multi-stage steer.
+- A join waits while any stage in its `from` has a failed latest result. If
+  backend was steered and UI is still failed, retry UI; review then gets
+  backend's newest output.
+- When no join covers the members that ran, the run parks with every result;
+  steer the next stage yourself.
+- When recovery is exhausted, use a structured stop with an `outcome`
+  (`blocked`, `partial`, `rejected`, or `inconclusive`) and a concrete `reason`,
+  as the Manager prompt describes.
+
+Command forms and limits are in
+[run controls](../factory-lines/references/run-control-and-debugging.md#parallel-groups).
+
 ## Limits
 
 This policy is advisory. The Line's `max_iterations` limit is the backstop, and
 `[limits] timeout` or `budget_usd` caps still apply; see the Line Manager prompt
 for `--reset-iterations` and `--reset-usage`.
-
-## Parallel group recovery
-
-For `plan -> [backend, ui] -> review`, a group failure skips conditional routes,
-including fail-fast. Read `routing_context.stage_results` for every member and
-`failed_stages` for `{stage, error_code, reason}`. A group retry reruns every
-failed member with its own params and keeps successful siblings. Apply the
-recovery policy to the failing members, rather than assuming the last listed
-stage is the only failure.
-
-A join cannot run while any member named in `from` has a latest failed result.
-If UI failed and backend was steered alone, retry UI; review then receives
-backend's newest output. A single-member steer clears that member and stages
-after its group, preserving siblings. On success, the member's own matching
-route wins; otherwise a covering join continues. Failure parks. When no join
-covers the members that ran, the run parks with all results for your decision.
-
-Use CLI v0.93.0+ to supply separate recovery instructions:
-
-```bash
-islo factory line-run steer RUN_ID backend ui --params-file - --reason "Recover both" <<'EOF'
-{"backend":{"follow_up":"Fix the API failure"},"ui":{"follow_up":"Fix the UI failure"}}
-EOF
-islo factory line-run steer RUN_ID ui --param follow_up="Address review" --reason "UI only"
-islo factory line-run steer RUN_ID review --fanout '["api","web"]' --reason "Review each input"
-```
-
-Use declared params. Multi-stage stdin is keyed by stage name; `--param`,
-`--param-json`, and `--fanout` apply to one stage only. The API `stages` list
-cannot repeat names, target `done`, `wait`, or `fail`, or combine with top-level
-`params` or `fanout`. Every target counts toward the limit. Fanout accepts a
-positive count or non-empty list for one Agent stage, replacing manifest
-fanout for that visit and respecting `max_fanout` and `concurrency`. Retry
-reuses that override; a later steer without it uses the manifest again.
-
-Stop during a group interrupts active work, drains member results and skips the
-join, leaving the run `stopped` without guaranteeing member success. A later steer continues it.
-
-When group recovery is exhausted, use a structured stop with `outcome`
-(`blocked`, `partial`, `rejected`, or `inconclusive`) and a concrete `reason`, as
-described in the Manager prompt. Confirm `stopped` and the recorded outcome;
-never steer to `fail`.

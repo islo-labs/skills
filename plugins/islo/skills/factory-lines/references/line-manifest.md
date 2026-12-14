@@ -8,6 +8,8 @@ islo schema factory --short
 
 Unknown keys 422. Treat every TOML example in this repo as a pattern, not a drop-in.
 
+Contents: [Manager Agent](#manager-agent-example) · [Agent stages](#script-decision-and-prompt-agent-stages) · [Fanout](#run-one-agent-several-times-in-parallel) · [Schema vs validator](#check-the-schema-against-the-validator) · [Policy](#policy-the-schema-does-not-state) · [Failed stages](#failed-stages-and-opting-out-of-recovery) · [Parallel groups](#parallel-groups-and-joins)
+
 ## Manager Agent example
 
 Prepare the Machine and create this Agent before validating the Line. The Agent prompt is reusable; `manager.prompt` in the Line, when present, replaces it for that Line.
@@ -162,7 +164,7 @@ concurrency = 3
 
 ## Failed stages and opting out of recovery
 
-A failed single stage first takes any conditional transition that matches. Parallel group failures skip conditional routes, including the fail-fast pattern below, and park for the Manager. If none matches, the run parks for the Line Manager, which follows the `line-manager-recovery` skill. This happens whether or not the stage has an agentic transition. A stage's `max_attempts` (default 3) is how many plain retries the Manager makes before it diagnoses and recovers.
+A failed stage first takes any conditional transition that matches. If none matches, the run parks for the Line Manager, which follows the `line-manager-recovery` skill. This happens whether or not the stage has an agentic transition. A stage's `max_attempts` (default 3) is how many plain retries the Manager makes before it diagnoses and recovers. A failed member of a parallel group is different: it skips conditional routes, including the fail-fast pattern below, and always parks for the Manager.
 
 To make a stage fail fast instead, for example a deploy that must not be retried, route its failure to `done`. A failed stage routed to `done` ends the run as failed (`stage_failed`) without a Manager turn:
 
@@ -179,8 +181,8 @@ when = { op = "eq", left = { type = "stage", path = "$.status" }, right = { type
 
 ## Parallel groups and joins
 
-Use different stages for different work: `plan -> [backend, ui] -> review`.
-Here review can rerun only `ui`, retaining backend's last successful output.
+A group runs different stages at the same time: `plan -> [backend, ui] -> review`.
+Here review can send only `ui` back, and backend keeps its last successful output.
 Create the named Agents first; stage params and outputs replace their default contracts.
 
 <!-- validate: line -->
@@ -253,6 +255,7 @@ id = "join-review"
 type = "conditional"
 from = ["backend", "ui"]
 to = "review"
+# A join names the stage each condition reads. A member the plan did not select has no outputs.
 when = { op = "all", conditions = [
   { op = "any", conditions = [
     { op = "missing", operand = { type = "stage", stage = "backend", path = "$.outputs.summary" } },
@@ -282,46 +285,41 @@ to = "done"
 when = { op = "falsy", operand = { type = "stage", path = "$.outputs.needs_changes" } }
 ```
 
-A fixed destination list requires at least two distinct real stage IDs. Reserved
-IDs `trigger`, `done`, `wait`, and `fail` cannot be group members. The trigger
-transition cannot start a group. `targets.<stage>.params` merges over shared
-`params` for that member only.
-
-For an output-selected group, replace the `implement` transition's destination:
+To let `plan` choose the members, replace the `implement` transition's destination:
 
 ```toml
 to = { type = "output", stage = "plan", name = "run" }
 allowed = ["backend", "ui"]
 ```
 
-The output must be an array of stage-name strings drawn from the non-empty,
-unique `allowed` list. Every allowed entry must name a real stage. A pick of
-`["ui"]` runs just UI and retains backend's last successful outputs. An empty or
-invalid pick fails with `TRANSITION_PARAMS_INVALID`.
+`plan.run` must be an array of stage names from `allowed`. A pick of `["ui"]`
+runs only UI, and backend keeps its last successful outputs. An empty or invalid
+pick fails with `TRANSITION_PARAMS_INVALID`.
 
-Every group needs a join whose `from` includes all fixed members or all `allowed`
-stages. A join condition must name the stage it reads, for example
-`{ type = "stage", stage = "ui", path = "$.status" }`. After success, eligible
-unconditional branch continuations run before the full join. For join selection,
-only joins covering all members that ran are candidates; an exact match wins, otherwise
-multiple candidates fail with `ambiguous_transition`. No matching join parks
-with all member results.
+Rules:
 
-An output param binding may set `default`. Transition params use it when the
-producer has no retained outputs or a successful producer omitted that output;
-a published `null` stays `null`. Selector and fanout bindings keep strict
-missing-output checks.
-Without a default, the source must be guaranteed to have run on that route.
-The defaults above also permit a first visit that selects only UI.
+- A fixed group (`to = [...]`) lists at least two different real stages.
+  `trigger`, `done`, `wait`, and `fail` cannot be members, and the trigger
+  transition cannot start a group.
+- `targets.<stage>.params` merges over the shared `params` for that member only.
+- Every group needs a join whose `from` includes all its members, or all
+  `allowed` stages. Each join condition names the stage it reads.
+- A param can read a stage's output only if that stage is sure to have run on
+  that route, unless the binding sets `default`. The defaults above cover a run
+  where `plan` picked only `ui`.
+- Members cannot share a sandbox. The same Agent in two members collides at its
+  default `<agent>-{{line_run_id}}` sandbox, so give each member its own
+  `sandbox_name`.
+- A member can fan out with its own `fanout`.
 
-Group members cannot share a sandbox. The default `<agent>-{{line_run_id}}`
-collides when the same Agent occupies two members, so use distinct
-`sandbox_name` overrides. Each member can use its own manifest `fanout`.
+How the run moves after a group:
 
-A group failure skips conditional routes, including the fail-fast pattern above,
-and parks with `routing_context.stage_results` and `failed_stages`. A join blocks
-while any named member's latest result is failed. Retry reruns only failed
-members, preserving their own params and successful siblings' newer results.
-After a successful single-member steer or retry, an own matching route wins,
-otherwise a covering join advances the run. See
-[run controls](run-control-and-debugging.md) for recovery and stop semantics.
+- A member can continue through its own `always` transitions to other stages
+  the join lists, such as `backend -> backend-tests` with a join from
+  `["backend-tests", "ui"]`. The join runs once every branch finishes.
+- Only joins whose `from` covers every member that ran are candidates. An exact
+  match wins; otherwise two candidates fail with `ambiguous_transition`. With no
+  candidate, the run parks with every member's result.
+- A failed member parks the run for the Manager, and a join waits while any
+  stage in its `from` has a failed latest result. Recovery commands are in
+  [run controls](run-control-and-debugging.md#parallel-groups).

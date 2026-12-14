@@ -16,8 +16,8 @@ islo factory line-run ask <run-id> --message "<question>"
 islo factory line-run agent-turn <run-id> --stage-name <stage> --message "<message>"
 ```
 
-- `stop` interrupts in-flight work and parks the run resumably. During a group it drains member results and skips the join, leaving the run `stopped` without guaranteeing member success; `steer` can resume it.
-- `retry` reruns the latest failed stage, or only the failed group members with each member’s own params, and continues the line. No flags; the failed stage is implied.
+- `stop` interrupts in-flight work and parks the run as `stopped`; `steer` resumes it.
+- `retry` reruns the latest failed stage (for a parallel group, every failed member) and continues the line. No flags; the failed stage is implied.
 - `steer` sends a stopped or finished run back to a named stage. Steering an active run returns 409; stop first, then steer. `--param` overrides merge over the stage's last attempt params and are type-coerced against the job manifest; unset params are inherited.
 - An open question alone does not block `steer` or `retry`. The Manager may interpret the person's exact free-text chat message as their answer and route accordingly. Never invent an answer without user input or dismiss remaining questions merely to route. For question delivery and reply handling, see [questions.md](questions.md).
 - A failed stage goes to the Line Manager, which follows the `line-manager-recovery` skill: plain retries until the stage's `max_attempts` (default 3) is reached, then up to two diagnosed recovery attempts, then stop. To opt a stage out, see "Failed stages and opting out of recovery" in [line-manifest.md](line-manifest.md).
@@ -63,37 +63,37 @@ Only when explicitly asked to maintain an existing Job, deploy its updated versi
 
 Follow [Waiting for line runs you start](wait-for-line-runs.md) for the fresh run, then verify its final outputs before continuing the original task.
 
-## Parallel controls (CLI v0.93.0+)
+## Parallel groups
 
-For `plan -> [backend, ui] -> review`, steer UI alone to retain backend's last
-outputs. Steering a member clears only that stage and stages after its group.
-After success the run follows an own matching route, otherwise a covering join;
-a failed member parks. A blocked join never runs while a named member's latest
-result is failed: retry reruns that member and keeps siblings' newer results.
+These controls need CLI v0.93.0 or newer; check `islo factory line-run steer --help`.
+The examples use `plan -> [backend, ui] -> review` from
+[line-manifest.md](line-manifest.md#parallel-groups-and-joins), whose members declare `input`.
 
 ```bash
+# Redo both members, each with its own params (an object keyed by stage name)
 islo factory line-run steer RUN_ID backend ui --params-file - --reason "Revise both" <<'EOF'
-{"backend":{"follow_up":"Revise the API"},"ui":{"follow_up":"Revise the UI"}}
+{"backend":{"input":"Revise the API"},"ui":{"input":"Revise the UI"}}
 EOF
-islo factory line-run steer RUN_ID ui --param follow_up="Address review" --reason "UI only"
-islo factory line-run steer RUN_ID review --fanout '["api","web"]' --reason "Review each input"
+# Redo one member; backend keeps its last outputs
+islo factory line-run steer RUN_ID ui --param input="Address the review" --reason "UI only"
+# Run one Agent stage once per item
+islo factory line-run steer RUN_ID STAGE --fanout '["api","web"]' --reason "Run once per input"
 ```
 
-Use only declared params. Multi-stage `--params-file` takes an object keyed by
-stage name. `--param`, `--param-json`, and `--fanout` are single-stage only.
-The API sends either `stage_name` plus `params`, or `stages: [{stage_name, params}]`.
-`stages` forbids duplicates, `done`, `wait`, `fail`, and top-level `params` or
-`fanout`. Each steered stage counts toward the limit.
-
-Fanout is one Agent stage's per-visit override: a positive count repeats shared
-params; a non-empty list supplies each copy's `input`. The stage's `max_fanout`
-and `concurrency` apply, and outputs collect in item order. Retry reuses the
-visit's override; a later steer without it uses manifest fanout again.
-
-Group failures skip conditional routes, including fail-fast. Inspect the decision's
-`routing_context.stage_results` for every member and `failed_stages` for
-`{stage, error_code, reason}`. Retry only reruns failures with their own params.
-No covering join parks with every result for the Manager. Stop during a group
-interrupts active work, drains member results and skips the join, leaving the run
-`stopped` without guaranteeing successful members. A later steer continues it. Group active time counts once, first start to
-last result, while each member adds an iteration.
+- Send only params the stage declares; the server rejects others. `--param`,
+  `--param-json`, and `--fanout` work with one stage only.
+- A multi-stage steer runs the stages in parallel. It cannot repeat a stage or
+  name `done`, `wait`, or `fail`. Each stage counts toward `max_iterations`.
+- Steering one member clears that stage and the stages after its group; its
+  siblings keep their results. On success the stage takes its own matching
+  route, otherwise a join that covers it. If it fails, the run parks.
+- `--fanout` takes a positive count or a non-empty list, for one Agent stage and
+  this visit only. A list fills each copy's `input`, so the stage must declare
+  `input`. Each output becomes a list in item order, so the next stage must
+  accept arrays. `max_fanout` and `concurrency` still apply. Retry reuses the
+  override; a later steer without it uses the manifest `fanout`.
+- When members fail, the decision's `routing_context.failed_stages` lists
+  `{stage, error_code, reason}` and `stage_results` lists every member. `retry`
+  reruns only the failed members, each with its own params.
+- `stop` during a group interrupts running members, skips the join, and leaves
+  the run `stopped`. Members may not have succeeded. A later `steer` continues it.
