@@ -17,6 +17,8 @@ islo use --agent opencode
 
 There are no separate `islo create` or `islo exec` commands; `islo use <name> -- <command>` is the exec path.
 
+In Agent chat, after `islo use` creates or resumes a sandbox, post its [sandbox card](../../factory-lines/references/chat-embeds.md#supported-views) alone in its own paragraph.
+
 ## Built-in agents
 
 Claude Code, Cursor agent, and Codex are preinstalled in sandboxes. OpenCode is installed on first `islo use --agent opencode` (official installer into `~/.opencode/bin`). If the matching integration was connected before sandbox use, Claude/Cursor/Codex run without an in-sandbox login. OpenCode uses Islo inference via the injected config; do not copy local key files or set provider API keys in sandbox env to make an agent start.
@@ -58,7 +60,7 @@ islo environment create --name production --variable PUBLIC_FLAG=enabled
 islo use <name> --environment production
 ```
 
-After creating an environment successfully, post exactly one card link in its own paragraph: `[ENVIRONMENT_NAME](/settings/environments/ENVIRONMENT_ID?view=card)`. Use the ID returned by the CLI, URL-encode it, and keep environments tenant-scoped with no Factory prefix. See [chat object links](../../factory-lines/references/chat-embeds.md#creation-outcomes). Do not expose variable or secret values in the card text.
+After creating an environment successfully, post exactly one card link in its own paragraph following [creation outcomes](../../factory-lines/references/chat-embeds.md#creation-outcomes). Use the ID returned by the CLI, URL-encode it, and keep environments tenant-scoped with no Factory prefix. Do not expose variable or secret values in the card text.
 
 If a required name has no saved value, do not ask for the value in chat. Use an [environment setup card](../../factory-lines/references/chat-embeds.md#environment-setup-cards).
 

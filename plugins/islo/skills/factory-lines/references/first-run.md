@@ -38,7 +38,7 @@ islo factory line run <line-name> --param KEY=VALUE --factory <key-or-uuid>
 
 Then follow [wait-for-line-runs.md](wait-for-line-runs.md): wait, read its outputs, and report the result and any PR. If the run asks a question, show it and relay the user's answer.
 
-Show objects as links for the user to see, not as tasks for the user to do. In Agent chat, use [chat-embeds.md](chat-embeds.md): the Line card at `/factories/FACTORY_KEY/lines/LINE_NAME?view=card`, a run at `/factories/FACTORY_KEY/runs/lines/RUN_ID?view=card`, or its question at `?view=question`. In the user's own agent, use full `https://app.islo.dev/...` URLs. Resolve `factory.key` from the inventory and URL-encode path segments.
+Show objects as links for the user to see, not as tasks for the user to do. In Agent chat, use the Line, run, or question cards in [chat-embeds.md](chat-embeds.md). In the user's own agent, use full `https://app.islo.dev/...` URLs. Resolve `factory.key` from the inventory and URL-encode path segments.
 
 Hand a step to the user only when you cannot do it: connecting a provider (follow the [chat connection gate](chat-embeds.md#integration-connect-cards) in Agent chat, or link `https://app.islo.dev/settings/integrations?connect=PROVIDER` in the user's own agent), entering secret values (use an [environment setup card](chat-embeds.md#environment-setup-cards)), or a command blocked where you run. For missing resources, offer a [Line draft card](chat-embeds.md#line-draft-cards) and create the resources yourself after approval.
 
@@ -52,6 +52,6 @@ Inspect the Machine's level and latest build with `islo factory machine get <mac
 | `build` | Adds the toolchain and build setup so Agents can build and run the repository's tests on the Machine. Build-level Machine verification runs install and build; it does not itself run tests. |
 | `verify` | Adds runtime setup, startup, health checks, and verification targets so Agents can start the app and check it end to end. |
 
-For a source-level Machine, explain that build and test work needs a build-level Machine, and starting and checking the app end to end needs a verify-level Machine. Link the observed Machine at `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card` and offer the readiness upgrade as the next step. Do not claim that choosing a level proves a particular PR passes. The Line still needs to run the intended checks and report evidence.
+For a source-level Machine, explain that build and test work needs a build-level Machine, and starting and checking the app end to end needs a verify-level Machine. Link the observed Machine using its [card](chat-embeds.md#supported-views) and offer the readiness upgrade as the next step. Do not claim that choosing a level proves a particular PR passes. The Line still needs to run the intended checks and report evidence.
 
 For an app already deployed elsewhere, recommend the [remote controller pattern](remote-verification.md). The Machine runs the test tools against that endpoint. Machine level alone does not grant network access or credentials. Use [machines.md](machines.md) for Machine operations and exact readiness contracts.

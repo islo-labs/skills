@@ -1,19 +1,33 @@
 # Islo object links in Agent chat
 
+## Contents
+
+- [Supported views](#supported-views)
+- [List filters](#list-filters)
+- [Line draft cards](#line-draft-cards)
+- [Integration connect cards](#integration-connect-cards)
+- [MCP setup cards](#mcp-setup-cards)
+- [Environment setup cards](#environment-setup-cards)
+- [Creation outcomes](#creation-outcomes)
+
 Use this reference to show an existing Islo object inside an Agent chat reply. It teaches the link shape, like [questions.md](questions.md) teaches question shape. Keep the saved Agent prompt unchanged; do not append these instructions when launching a chat.
 
-Write a Markdown link alone in its own paragraph to request an embed:
+Write a Markdown link alone in its own paragraph to request a card:
 
 ```markdown
 [Run awaiting your answer](/factories/FACTORY_KEY/runs/lines/RUN_ID?view=question)
 ```
 
-Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIRONMENT_ID`, and `SLUG` with values returned by Islo tools. Use the object's Factory key, including when it differs from the surrounding chat's Factory. URL-encode path segments and filter values. An embed link reads an existing object; it does not create a run, post a question, or grant permission to act.
+Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIRONMENT_ID`, `AGENT_NAME`, `SANDBOX_NAME`, `CHAT_ID`, and `SLUG` with values returned by Islo tools (or, for `CHAT_ID`, an explicit chat URL or ID supplied by the user). Use the object's Factory key, including when it differs from the surrounding chat's Factory. URL-encode path segments and filter values. An object card link reads an existing object; it does not create a run, post a question, or grant permission to act.
 
 ## Supported views
 
 | Object | URL | What appears |
 |---|---|---|
+| Agent | `/factories/FACTORY_KEY/agents/AGENT_NAME?view=card` | Description, type, harness, model, and Machine |
+| Sandbox | `/sandboxes/SANDBOX_NAME?view=card` | Live status, region, and image |
+| Chat | `/factories/agent/chat/CHAT_ID?view=card` | Chat name, status, and age |
+| MCP server | `/integrations?view=mcp&connect=KEY` or `/integrations?view=mcp&url=HTTPS_URL&name=NAME` | The next setup step; see [MCP setup cards](#mcp-setup-cards) |
 | Integration | `/integrations?connect=linear&view=connect` | Provider logo, description, browser connection status, and Connect dialog |
 | Line run | `/factories/FACTORY_KEY/runs/lines/RUN_ID?view=inbox` | Compact row with the current question, stop reason, or artifacts |
 | Line run | `/factories/FACTORY_KEY/runs/lines/RUN_ID?view=card` | Run stages, status, and cost |
@@ -27,17 +41,37 @@ Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIR
 | Knowledge item | `/factories/FACTORY_KEY/knowledge/SLUG?view=card` | Stored content; images remain media |
 | Knowledge list | `/factories/FACTORY_KEY/knowledge?view=table` | Knowledge table |
 
+Get each ID from a tool result, never from memory:
+
+- `AGENT_NAME`: `islo agent list --factory KEY_OR_UUID --output json`, or the result of `islo agent create` or `islo agent update`.
+- `SANDBOX_NAME`: `islo ls --output json`, or the `islo use` you just ran. `islo ls` returns no region, so leave `region` out and the card uses the region selected in the app. Add `&region=REGION_KEY` only when an Islo tool returned the region key.
+- `CHAT_ID`: only from a chat URL or ID in the user's message or a tool result. Don't post a card for the current chat. A Line run ID is not a chat ID; that card shows "This run is not a Chat".
+
+Post an Agent card when the user asks to see an Agent, or after creating or updating one. Post a sandbox card when the user asks to see a sandbox, or after `islo use` creates or resumes one. Post a chat card when the user asks to see another chat. The cards display the details in the table; opening the linked object takes the user to that Agent, sandbox, or chat. A card itself does not start the Agent, resume a sandbox, or send a chat message.
+
+For example, after resolving the corresponding tool results, post one of these links alone in its own paragraph for the requested object:
+
+```markdown
+[Triage Agent](/factories/FACTORY_KEY/agents/AGENT_NAME?view=card)
+
+[Sandbox](/sandboxes/SANDBOX_NAME?view=card)
+
+[Chat](/factories/agent/chat/CHAT_ID?view=card)
+```
+
+For several sandboxes or Agents, write a list. Links in list items stay small badges, so you don't post a stack of cards.
+
 Resolve the object's Factory with `islo factory current --factory KEY_OR_UUID --output json` and use `factory.key` in the URL. Select the Factory that owns the object, even when it differs from the surrounding chat. Never emit a legacy singular-Factory URL, substitute a UUID for the key, or infer the Factory from the current conversation. App-relative links and `https://app.islo.dev` URLs are supported.
 
 If the key cannot be resolved, keep a known explicit URL as a badge by omitting `view` or using `view=chip`. Do not request a run-list card, guess a key, or generate an ambiguous URL. If there is no known explicit URL, describe the run in text until its Factory is identified. Historical ambiguous run links remain badges in the app.
 
-Inline links inside sentences, multiple links in one paragraph, links without `view`, `view=chip`, unsupported views, and external URLs remain ordinary references. List-item links remain ordinary references in tight, loose, and nested lists; blank lines between list items do not request embeds. Shared Markdown outside Agent chat also keeps ordinary rendering.
+Inline links inside sentences, multiple links in one paragraph, links without `view`, `view=chip`, unsupported views, and external URLs remain ordinary references. List-item links remain ordinary references in tight, loose, and nested lists; blank lines between list items do not request cards. Shared Markdown outside Agent chat also keeps ordinary rendering.
 
-An accepted answer clears the stored question from the embed. A cancelled run's question is read-only, with a cancellation notice and no send action. A run with no open question displays that state.
+An accepted answer clears the stored question from the card. A cancelled run's question is read-only, with a cancellation notice and no send action. A run with no open question displays that state.
 
 ## List filters
 
-List embeds default to 5 items. Add `limit=1` through `limit=10` to choose a smaller or larger list. Values outside that range are clamped. Show all opens the destination page with the same filters and removes `view` and `limit`.
+List cards default to 5 items. Add `limit=1` through `limit=10` to choose a smaller or larger list. Values outside that range are clamped. Show all opens the destination page with the same filters and removes `view` and `limit`.
 
 | List | Filters |
 |---|---|
@@ -180,6 +214,24 @@ The browser card shows not connected, pending owner approval, or Connected with 
 
 When a trigger does not fire or a provider call fails, run `islo status -o json` and apply the same missing/unknown checks before retrying dependent work. If the provider needs reconnection, check its card history using step 2, even after a successful deployment. Refer to an earlier card in plain text when one exists; otherwise send its first card. Wait for confirmation and a status recheck before retrying. A connection does not authorize provider events or external writes; those still require the approved effects checklist.
 
+## MCP setup cards
+
+When the user asks to add, connect, or use an MCP server in this chat, post one MCP setup card. The card does every step in the browser with the user's session. It adds the server, connects it, offers to allow the host when this chat's Gateway profile blocks it, and turns the MCP on for this chat. Don't ask for tokens, don't run login commands, and don't link the Integrations or Gateway pages.
+
+1. Choose the link:
+   - Built-in MCP: `/integrations?view=mcp&connect=KEY`, where KEY is `linear`, `notion`, `atlassian`, or `sentry-mcp-built-in`.
+   - Any other MCP: `/integrations?view=mcp&url=HTTPS_URL&name=NAME`. URL-encode both values. Only `https://` URLs draw a card. Use the URL and name supplied by the user or a tool result; never guess a server address. The card matches the host to a server the tenant already added, so you don't need its key.
+2. Post the link alone in its own paragraph. At most one plain sentence before it may tie the MCP to the user's goal. Default to the card alone.
+3. End the turn. The user clicks each step: Add, Connect, Allow host, or Turn on, as needed, then Ready. When the card is ready, Continue sends the user's request again with the MCP attached. Use the MCP in that turn.
+
+```markdown
+[Executor](/integrations?view=mcp&url=https%3A%2F%2Fmcp.executor.sh%2Fmcp&name=Executor)
+```
+
+Send at most one MCP card per server per conversation, the same rule as connect cards. If the MCP fails later, refer to the earlier card in plain text.
+
+This card turns the MCP on for this chat only. For an MCP that a Line's Agent needs, list it in the Line draft and follow [agents-and-managers.md](agents-and-managers.md#validate-and-connect-agents).
+
 ## Environment setup cards
 
 When a Line, Machine, or Agent needs environment values the user has not saved yet, ask for them with a setup card. Work with names only. Never ask for values in chat, read a `.env`, or put a value in a command, link, or message.
@@ -213,6 +265,6 @@ After successfully creating or deploying an item, post exactly one card link for
 [linear-standup](/factories/FACTORY_KEY/lines/linear-standup?view=card)
 ```
 
-Use the same rule for Machines, explicitly requested standalone Jobs, and Knowledge items. Environments belong to the tenant: use their returned ID at `/settings/environments/ENVIRONMENT_ID?view=card`, with no Factory prefix. Do not post a success card when creation failed, repeat the same card in a list or sentence, or add follow-up suggestion chips.
+Use the same rule for Agents (`/factories/FACTORY_KEY/agents/AGENT_NAME?view=card`), Machines (`/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card`), explicitly requested standalone Jobs (`/factories/FACTORY_KEY/jobs/JOB_NAME?view=card`), and Knowledge items (`/factories/FACTORY_KEY/knowledge/SLUG?view=card`). Environments belong to the tenant: use their returned ID at `/settings/environments/ENVIRONMENT_ID?view=card`, with no Factory prefix. Do not post a success card when creation failed, repeat the same card in a list or sentence, or add follow-up suggestion chips.
 
 Run it now opens the existing run dialog so the user can choose version, region, and inputs. A Line without an active version cannot run. Starting a Line from its card keeps the conversation open and shows run progress with Open run.
