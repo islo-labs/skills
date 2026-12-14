@@ -246,7 +246,7 @@ The Machine start must work once that change is on the branch the sandbox runs.
 Finalize checks `islo machine verify` at the Machine level. Persistent test failures are recorded gaps, not publication blockers.
 Written goals guide authoring; they are not an additional published-image acceptance test.
 Update each contributing repository's manifest.toml with its local active component names and verification targets.
-Across all repositories, at least one verification target is required.
+Across all repositories, at least one verification target is required when any driver remains. When only passive install/build/test work is retained, leave active_components and verification_targets empty; `islo machine verify` can publish that non-empty passive set and explicitly reports that runtime verification was not performed. Never invent a driver or runtime target to make it pass.
 Extend existing component definitions and write runtime entrypoints for every driver in the active set: thin `start`, `start-verification`, `health`, `stop`, and `status` files.
 `islo machine verify` starts every active driver in `depends_on` order, including drivers that depend on other modules.
 Do not limit startup to modules that run alone or to modules whose goal was demonstrated.
@@ -366,7 +366,7 @@ The prepare spec and installed context may contain `level`: `source`, `build`, o
 |---|---|---|
 | `source` | Registered Git checkouts only; no `.islo` directory or components required | Checks that registered checkouts are present at their recorded default commits and clean. Runs no component lifecycle steps. |
 | `build` | A `manifest.toml` in each contributing repository, with a non-empty combined active set; each active component has `component.toml`. `verification_targets` may be empty. | Runs `install`, then `build`, in dependency order. Those entrypoints are optional. Author separately writes and runs `test` after install and build when CI or repository docs and code provide tests; build-level `islo machine verify` does not run tests. A driver does not need `start`, `start-verification`, `health`, `stop`, or `status` to be complete at this level. |
-| `verify` | The full Machine contract, including at least one verification target across repositories and driver runtime entrypoints | Runs the full lifecycle, starting every active driver in `depends_on` order, with repeated start and verification checks. A test runs only when its entrypoint exists, including for passive modules; failed test entrypoints retry once and remain visible without failing publication. Passing test entrypoints run once. Passive runtime actions are skipped. |
+| `verify` | The full Machine contract, including at least one verification target when any driver remains and driver runtime entrypoints | Runs the full lifecycle, starting every active driver in `depends_on` order, with repeated start and verification checks. A test runs only when its entrypoint exists, including for passive modules; failed test entrypoints retry once and remain visible without failing publication. Passing test entrypoints run once. Passive runtime actions are skipped. |
 
 The optional `component_overrides` spec map uses `repo:name` keys with `included` and `level` fields. A component level cannot exceed the Machine level. The current CLI parses and validates this map; per-component application is separate work.
 
