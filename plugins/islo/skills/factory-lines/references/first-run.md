@@ -21,7 +21,7 @@ Inspect only relevant Lines and Machines. Check provider status with the [integr
 The user's path is:
 
 1. Connect the providers the workflow needs.
-2. Create a Machine with the repository and the readiness level the workflow needs. Wait for a usable published version.
+2. Create a Machine with the repository at `source`, the default level. It only checks out the repositories and skips the build agent. Tell the user Lines can use it as soon as it publishes, and wait for that version.
 3. Create reusable Agents for the work.
 4. Connect the Agents in a Line with an input and a done condition.
 5. Run the Line on one real item, such as an issue or a pull request.
@@ -49,9 +49,9 @@ Inspect the Machine's level and latest build with `islo factory machine get <mac
 | Machine level | What it prepares for your Lines |
 |---|---|
 | `source` | Repository checkouts for editing code and opening PRs. Builds, tests, and a running app are not prepared at this level. |
-| `build` | Adds the toolchain and build setup so Agents can build and run the repository's tests on the Machine. Build-level Machine verification runs install and build; it does not itself run tests. |
+| `build` | Adds the toolchain and build setup so Agents can build and run the repository's tests on the Machine. Build-level Machine verification runs install, build, and the test entrypoints. |
 | `verify` | Adds runtime setup, startup, health checks, and verification targets so Agents can start the app and check it end to end. |
 
-For a source-level Machine, explain that build and test work needs a build-level Machine, and starting and checking the app end to end needs a verify-level Machine. Link the observed Machine using its [card](chat-embeds.md#supported-views) and offer the readiness upgrade as the next step. Do not claim that choosing a level proves a particular PR passes. The Line still needs to run the intended checks and report evidence.
+Offer an upgrade only when a Line needs it: `islo factory machine update <machine-name> --level build` to build and run tests, or `--level verify` to start and check the app end to end. Link the observed Machine using its [card](chat-embeds.md#supported-views). Jobs keep using the published source version until the upgrade publishes. Do not claim that choosing a level proves a particular PR passes. The Line still needs to run the intended checks and report evidence.
 
 For an app already deployed elsewhere, recommend the [remote controller pattern](remote-verification.md). The Machine runs the test tools against that endpoint. Machine level alone does not grant network access or credentials. Use [machines.md](machines.md) for Machine operations and exact readiness contracts.

@@ -268,8 +268,8 @@ Like a line draft, the card has no stored object or URL. Post one fenced block w
 Then:
 
 1. Post one block per request. Do not repeat it in a list.
-2. Tell the user to open the card, enter the values privately, save, and reply "finished". Wait for that reply. Do not poll and do not create dependent resources meanwhile.
-3. After "finished", continue and refer to the environment by name. Never read its values to check it. If it is missing or incomplete when used, say so and post a new block for only the missing names.
+2. Tell the user to press Add values on the card, enter the values privately in the dialog, save, and press Continue. Wait for the next chat turn. Do not poll and do not create dependent resources meanwhile.
+3. After the user presses Continue, continue and refer to the environment by name. Never read its values to check it. If it is missing or incomplete when used, say so and post a new block for only the missing names.
 
 This works in any chat that renders Markdown blocks, including plain chats outside a Factory run.
 
