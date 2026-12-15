@@ -26,6 +26,8 @@ class ChatLinkTests(unittest.TestCase):
             '/factories/acme/lines?view=table',
             '/factories/acme/knowledge/guide?view=card',
             '/settings/environments/dev?view=card',
+            '/settings/gateway/ID?view=card',
+            '/settings/gateway/ID?view=card&host=registry.npmjs.org',
             '/integrations?view=connect&connect=linear',
             '/settings/integrations?view=mcp&connect=linear',
             '/factories/acme/runs/lines/run-id?view=question',
@@ -41,7 +43,7 @@ class ChatLinkTests(unittest.TestCase):
     def test_rejects_unknown_views_and_paths(self):
         for url in (
             '/sandboxes/worker?view=cards',
-            '/settings/gateway/ID?view=card',
+            '/settings/gateway/ID?view=table',
             '/factories/acme/agents/triage/extra?view=card',
             'https://app.islo.dev/factories/acme/lines?view=card',
         ):

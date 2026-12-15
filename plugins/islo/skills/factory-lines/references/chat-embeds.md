@@ -7,6 +7,7 @@
 - [Line draft cards](#line-draft-cards)
 - [Integration connect cards](#integration-connect-cards)
 - [MCP setup cards](#mcp-setup-cards)
+- [Gateway profile cards](#gateway-profile-cards)
 - [Environment setup cards](#environment-setup-cards)
 - [Creation outcomes](#creation-outcomes)
 
@@ -18,7 +19,7 @@ Write a Markdown link alone in its own paragraph to request a card:
 [Run awaiting your answer](/factories/FACTORY_KEY/runs/lines/RUN_ID?view=question)
 ```
 
-Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIRONMENT_ID`, `AGENT_NAME`, `SANDBOX_NAME`, `CHAT_ID`, and `SLUG` with values returned by Islo tools (or, for `CHAT_ID`, an explicit chat URL or ID supplied by the user). Use the object's Factory key, including when it differs from the surrounding chat's Factory. URL-encode path segments and filter values. An object card link reads an existing object; it does not create a run, post a question, or grant permission to act.
+Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIRONMENT_ID`, `PROFILE_ID`, `AGENT_NAME`, `SANDBOX_NAME`, `CHAT_ID`, and `SLUG` with values returned by Islo tools (or, for `CHAT_ID`, an explicit chat URL or ID supplied by the user). Use the object's Factory key, including when it differs from the surrounding chat's Factory. URL-encode path segments and filter values. An object card link reads an existing object; it does not create a run, post a question, or grant permission to act.
 
 ## Supported views
 
@@ -36,6 +37,7 @@ Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIR
 | Line | `/factories/FACTORY_KEY/lines/LINE_NAME?view=card` | Line details, next run or Manual, and Run it now |
 | Machine | `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card` | Level, last build, version, and capabilities; plain link when Machines are disabled |
 | Environment | `/settings/environments/ENVIRONMENT_ID?view=card` | Variable and secret counts and default status |
+| Gateway profile | `/settings/gateway/PROFILE_ID?view=card&host=BLOCKED_HOST` | With `host`: the host, Blocked or Allowed, and Allow, which also continues the chat. Without `host`: profile name, default status and allow-rule count |
 | Job | `/factories/FACTORY_KEY/jobs/JOB_NAME?view=card` | Schedule, last run, version, Machine, and Run it now |
 | Line list | `/factories/FACTORY_KEY/lines?view=table` | Lines table |
 | Knowledge item | `/factories/FACTORY_KEY/knowledge/SLUG?view=card` | Stored content; images remain media |
@@ -232,6 +234,20 @@ Send at most one MCP card per server per conversation, the same rule as connect 
 
 This card turns the MCP on for this chat only. For an MCP that a Line's Agent needs, list it in the Line draft and follow [agents-and-managers.md](agents-and-managers.md#validate-and-connect-agents).
 
+## Gateway profile cards
+
+When a Machine build or run is blocked by Gateway egress policy, post the card for the Machine's attached Gateway profile, with the blocked hostname from the error or tool result:
+
+```markdown
+[Allow the package registry](/settings/gateway/PROFILE_ID?view=card&host=registry.npmjs.org)
+```
+
+Use the profile name or ID that `islo factory machine get MACHINE_NAME` reports; a Machine with none uses `default`. Never guess the profile or host. The profile belongs to the tenant, so the URL has no Factory prefix. Put one card link alone in its own paragraph, with at most one plain sentence tying it to the blocked work.
+
+`host` must be one plain hostname using letters, digits, dots and hyphens. URL-encode it, and never include a wildcard, scheme, port or path. Omit `host` to show just the profile. Invalid host values also show the profile without an Allow button.
+
+The card shows the full host and offers **Allow** only when it is blocked. Rendering a card never changes policy: the user must click, using their own browser permissions. Allow saves the rule and continues the chat. End the turn after posting the card; rebuild the Machine or retry the blocked work when the chat continues. An already allowed host shows Allowed with no action. Do not send the user to the Gateway page or try to change policy from sandbox code.
+
 ## Environment setup cards
 
 When a Line, Machine, or Agent needs environment values the user has not saved yet, ask for them with a setup card. Work with names only. Never ask for values in chat, read a `.env`, or put a value in a command, link, or message.
@@ -252,8 +268,8 @@ Like a line draft, the card has no stored object or URL. Post one fenced block w
 Then:
 
 1. Post one block per request. Do not repeat it in a list.
-2. Tell the user to press Add values on the card, enter the values privately in the dialog, save, and press Continue. Wait for the next chat turn. Do not poll and do not create dependent resources meanwhile.
-3. After the user presses Continue, continue and refer to the environment by name. Never read its values to check it. If it is missing or incomplete when used, say so and post a new block for only the missing names.
+2. Tell the user to press Add values on the card and enter the values privately in the dialog. Saving continues the chat. Wait for the next chat turn. Do not poll and do not create dependent resources meanwhile.
+3. When the chat continues, refer to the environment by name. Never read its values to check it. If it is missing or incomplete when used, say so and post a new block for only the missing names.
 
 This works in any chat that renders Markdown blocks, including plain chats outside a Factory run.
 
