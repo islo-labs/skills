@@ -224,13 +224,27 @@ When the user asks to add, connect, or use an MCP server in this chat, post one 
    - Built-in MCP: `/integrations?view=mcp&connect=KEY`, where KEY is `linear`, `notion`, `atlassian`, or `sentry-mcp-built-in`.
    - Any other MCP: `/integrations?view=mcp&url=HTTPS_URL&name=NAME`. URL-encode both values. Only `https://` URLs draw a card. Use the URL and name supplied by the user or a tool result; never guess a server address. The card matches the host to a server the tenant already added, so you don't need its key.
 2. Post the link alone in its own paragraph. At most one plain sentence before it may tie the MCP to the user's goal. Default to the card alone.
-3. End the turn. The user clicks each step: Add, Connect, Allow host, or Turn on, as needed, then Ready. When the card is ready, Continue sends the user's request again with the MCP attached. Use the MCP in that turn.
+3. End the turn. The user clicks each step: Add, Connect, Reconnect, Allow host, or Turn on, as needed, then Ready. When the card is ready, Continue sends the user's request again with the MCP attached. Use the MCP in that turn.
 
 ```markdown
 [Executor](/integrations?view=mcp&url=https%3A%2F%2Fmcp.executor.sh%2Fmcp&name=Executor)
 ```
 
-Send at most one MCP card per server per conversation, the same rule as connect cards. If the MCP fails later, refer to the earlier card in plain text.
+For a terminal MCP failure during a turn, stop dependent work, explain the reason in one sentence, and post the MCP setup card again, even if an earlier card says Ready. Use exactly one explanatory sentence before the card, with no second instruction sentence. Do this at most once per server per turn, then end the turn and wait for the user to fix it and click Continue. This mid-turn failure rule is an exception to the integration connect card's per-conversation limit.
+
+- Gateway 403 "blocked by gateway policy" (also reported as "Gateway request blocked by policy"): say the Gateway profile blocks the MCP host. Post the MCP card without an auth hint; it offers Allow host.
+- Gateway 400 "requires credential injection": say the Gateway has no credential injection rule for this MCP. Post the MCP card without an auth hint so it can check connection and profile access. Do not promise that allowing the host alone creates a credential injection rule.
+- An MCP server's own 401/403 after connection or a tool call fails: say the MCP server rejected authentication and post the same card with `&reason=auth`. The card checks this chat's profile first: an excluded MCP offers Turn on, a blocked host offers Allow host, and an otherwise connected MCP offers Reconnect.
+
+Treat a 401/403 as a failure only when the connection or tool call actually fails. An initial OAuth challenge followed by a successful connection is normal and needs no failure card. Use the error text to distinguish a Gateway response from the MCP server's response; a bare status code or an absent tool does not prove which reason applies. If startup reports only that the MCP could not connect, say that the reason was not exposed and show the ordinary setup card without inventing a status or auth hint.
+
+```markdown
+The Executor MCP server rejected authentication; reconnect it to continue.
+
+[Executor](/integrations?view=mcp&url=https%3A%2F%2Fmcp.executor.sh%2Fmcp&name=Executor&reason=auth)
+```
+
+For setup requests without a new mid-turn failure, refer to an existing MCP card rather than posting it repeatedly.
 
 This card turns the MCP on for this chat only. For an MCP that a Line's Agent needs, list it in the Line draft and follow [agents-and-managers.md](agents-and-managers.md#validate-and-connect-agents).
 
