@@ -35,7 +35,7 @@ Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIR
 | Run question | `/factories/FACTORY_KEY/runs/lines/RUN_ID?view=question` | The stored question and answer form when the run accepts answers |
 | Run list | `/factories/FACTORY_KEY/runs?view=inbox` | Run rows; `view=table` also works |
 | Line | `/factories/FACTORY_KEY/lines/LINE_NAME?view=card` | Line details, next run or Manual, and Run it now |
-| Machine | `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card` | Level, last build, version, and capabilities; plain link when Machines are disabled |
+| Machine | `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card` (optional `&level=source`, `&level=build`, or `&level=verify`) | Version, level, and build status, with Build, Rebuild, or "Build at LEVEL level". A build waiting for input shows Needs an answer; answer in the chat’s Questions pill. Plain link when Machines are disabled |
 | Environment | `/settings/environments/ENVIRONMENT_ID?view=card` | Variable and secret counts and default status |
 | Gateway profile | `/settings/gateway/PROFILE_ID?view=card&host=BLOCKED_HOST` | With `host`: the host, Blocked or Allowed, and Allow, which also continues the chat. Without `host`: profile name, default status and allow-rule count |
 | Job | `/factories/FACTORY_KEY/jobs/JOB_NAME?view=card` | Schedule, last run, version, Machine, and Run it now |
