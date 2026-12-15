@@ -37,7 +37,7 @@ Replace `FACTORY_KEY`, `RUN_ID`, `LINE_NAME`, `MACHINE_NAME`, `JOB_NAME`, `ENVIR
 | Line | `/factories/FACTORY_KEY/lines/LINE_NAME?view=card` | Line details, next run or Manual, and Run it now |
 | Machine | `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card` | Level, last build, version, and capabilities; plain link when Machines are disabled |
 | Environment | `/settings/environments/ENVIRONMENT_ID?view=card` | Variable and secret counts and default status |
-| Gateway profile | `/settings/gateway/PROFILE_ID?view=card&host=BLOCKED_HOST` | Profile name, default status, allow-rule count, host status, and Allow host followed by Continue; `host` is optional |
+| Gateway profile | `/settings/gateway/PROFILE_ID?view=card&host=BLOCKED_HOST` | With `host`: the host, Blocked or Allowed, and Allow, which also continues the chat. Without `host`: profile name, default status and allow-rule count |
 | Job | `/factories/FACTORY_KEY/jobs/JOB_NAME?view=card` | Schedule, last run, version, Machine, and Run it now |
 | Line list | `/factories/FACTORY_KEY/lines?view=table` | Lines table |
 | Knowledge item | `/factories/FACTORY_KEY/knowledge/SLUG?view=card` | Stored content; images remain media |
@@ -242,11 +242,11 @@ When a Machine build or run is blocked by Gateway egress policy, post the card f
 [Allow the package registry](/settings/gateway/PROFILE_ID?view=card&host=registry.npmjs.org)
 ```
 
-Use the profile ID returned by Islo tools; inspect the Machine with `islo factory machine get MACHINE_NAME`. Never guess the profile or host. The profile belongs to the tenant, so the URL has no Factory prefix. Put one card link alone in its own paragraph, with at most one plain sentence tying it to the blocked work.
+Use the profile name or ID that `islo factory machine get MACHINE_NAME` reports; a Machine with none uses `default`. Never guess the profile or host. The profile belongs to the tenant, so the URL has no Factory prefix. Put one card link alone in its own paragraph, with at most one plain sentence tying it to the blocked work.
 
 `host` must be one plain hostname using letters, digits, dots and hyphens. URL-encode it, and never include a wildcard, scheme, port or path. Omit `host` to show just the profile. Invalid host values also show the profile without an Allow button.
 
-The card shows the full host and offers **Allow HOST** only when it is blocked. Rendering a card never changes policy: the user must click, using their own browser permissions. After the rule is saved, the card shows Allowed and **Continue**, which resends the chat request. End the turn after posting the card; rebuild the Machine or retry the blocked work after the user continues. An already allowed host shows Allowed with no action. Do not send the user to the Gateway page or try to change policy from sandbox code.
+The card shows the full host and offers **Allow** only when it is blocked. Rendering a card never changes policy: the user must click, using their own browser permissions. Allow saves the rule and continues the chat. End the turn after posting the card; rebuild the Machine or retry the blocked work when the chat continues. An already allowed host shows Allowed with no action. Do not send the user to the Gateway page or try to change policy from sandbox code.
 
 ## Environment setup cards
 
@@ -268,8 +268,8 @@ Like a line draft, the card has no stored object or URL. Post one fenced block w
 Then:
 
 1. Post one block per request. Do not repeat it in a list.
-2. Tell the user to press Add values on the card, enter the values privately in the dialog, save, and press Continue. Wait for the next chat turn. Do not poll and do not create dependent resources meanwhile.
-3. After the user presses Continue, continue and refer to the environment by name. Never read its values to check it. If it is missing or incomplete when used, say so and post a new block for only the missing names.
+2. Tell the user to press Add values on the card and enter the values privately in the dialog. Saving continues the chat. Wait for the next chat turn. Do not poll and do not create dependent resources meanwhile.
+3. When the chat continues, refer to the environment by name. Never read its values to check it. If it is missing or incomplete when used, say so and post a new block for only the missing names.
 
 This works in any chat that renders Markdown blocks, including plain chats outside a Factory run.
 
