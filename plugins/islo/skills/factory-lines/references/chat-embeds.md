@@ -224,13 +224,25 @@ When the user asks to add, connect, or use an MCP server in this chat, post one 
    - Built-in MCP: `/integrations?view=mcp&connect=KEY`, where KEY is `linear`, `notion`, `atlassian`, or `sentry-mcp-built-in`.
    - Any other MCP: `/integrations?view=mcp&url=HTTPS_URL&name=NAME`. URL-encode both values. Only `https://` URLs draw a card. Use the URL and name supplied by the user or a tool result; never guess a server address. The card matches the host to a server the tenant already added, so you don't need its key.
 2. Post the link alone in its own paragraph. At most one plain sentence before it may tie the MCP to the user's goal. Default to the card alone.
-3. End the turn. The user clicks each step: Add, Connect, Allow host, or Turn on, as needed, then Ready. When the card is ready, Continue sends the user's request again with the MCP attached. Use the MCP in that turn.
+3. End the turn. The user clicks each step: Add, Connect, Reconnect, Allow host, or Turn on, as needed, then Ready. When the card is ready, Continue sends the user's request again with the MCP attached. Use the MCP in that turn.
 
 ```markdown
 [Executor](/integrations?view=mcp&url=https%3A%2F%2Fmcp.executor.sh%2Fmcp&name=Executor)
 ```
 
-Send at most one MCP card per server per conversation, the same rule as connect cards. If the MCP fails later, refer to the earlier card in plain text.
+When an MCP fails to connect, or an MCP tool call fails with an auth or policy error, stop dependent work and post its card again once per server per turn even if an earlier card says Ready. Put one sentence naming that server's reported reason immediately before each card, then end the turn.
+
+- Use the plain card for "Request blocked by gateway policy" (the gateway profile blocks the host) or "requires credential injection" (the gateway has no matching credential injection rule for this MCP); these override auth markers, including `AUTH_HEADER_REJECTED`.
+- Add `&reason=auth` for "Credential injection failed", `AUTH_HEADER_REJECTED`, "rejected the Authorization header", "Authentication required", or HTTP 401; describe "Credential injection failed" as the gateway being unable to supply credentials, without claiming a revoked token.
+- Never tell the user to run `/mcp`, `claude mcp`, or sign in inside the sandbox, even if Claude suggests it; use the card instead.
+
+```markdown
+The gateway could not inject credentials for the Executor MCP.
+
+[Executor](/integrations?view=mcp&url=https%3A%2F%2Fmcp.executor.sh%2Fmcp&name=Executor&reason=auth)
+```
+
+For setup requests without a new failure, refer to the existing MCP card instead of repeating it.
 
 This card turns the MCP on for this chat only. For an MCP that a Line's Agent needs, list it in the Line draft and follow [agents-and-managers.md](agents-and-managers.md#validate-and-connect-agents).
 
