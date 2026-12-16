@@ -31,12 +31,19 @@ Read `tenant.connected` for Tenant scope or `user.connected` for Personal scope.
 
 Sandbox identities see Tenant connections. A Personal-only connection may therefore appear missing from a sandbox; the result describes the connection visible to that identity.
 
-For Jira triggers, confirm that a Jira **site** is connected to the workspace: it must be **Active** under **Settings → Integrations → Atlassian → Workspace → Jira sites**. An Atlassian entry in `islo status` alone is not enough. Outside a sandbox, run `islo api /integrations/atlassian/forge/sites` from your own authenticated CLI and find the site in `items` with `state = "active"`; `needs_repair` means it needs reconnecting. Inside a sandbox, you cannot list Jira sites. Ask the user to confirm the site is **Active** under **Settings → Integrations → Atlassian → Workspace → Jira sites**. Continue only after the user confirms. See the [Jira docs](https://docs.islo.dev/integrations/jira#check-that-a-site-is-connected).
+For Jira calls and triggers, confirm that the requested Jira **site** is connected to the workspace. An Atlassian entry in `islo status` alone is not enough. Inside or outside a sandbox:
+
+1. Run `islo api /integrations/jira/sites`. The response has `items` containing only `hostname`, `cloud_id`, and `state`. If `next_cursor` is non-null, fetch the next page with `islo api "/integrations/jira/sites?cursor=CURSOR"`, using that cursor, until you find the site or exhaust the pages.
+2. Match the user's hostname against `hostname` (case-insensitive; extract the hostname first if the user supplied a URL). Ask which site they mean if the task does not identify one and multiple sites match the task.
+3. Check that the matching item has `state == "active"`. `needs_repair` is not usable. If no active site matches after checking the pages, ask the user to connect or repair it under **Settings → Integrations → Atlassian → Workspace → Jira sites**. Re-run the lookup after they finish. If lookup fails, report connection status as unknown and investigate the error.
+4. Use the matching item's `cloud_id` to build `https://api.atlassian.com/ex/jira/<cloud_id>/rest/api/3/`. Do not ask the user for the cloud ID. Read the [Jira examples](references/using-providers.md#jira) before calling Jira.
+
+The existing `islo api /integrations/atlassian/forge/sites` management route is for direct users outside a sandbox. See the [Jira docs](https://docs.islo.dev/integrations/jira#check-that-a-site-is-connected).
 
 Re-check status before retrying a failed provider call or investigating a trigger that did not fire. Connection status does not grant permission for external writes or provider events.
 
 ## Use a connected provider
 
-Read [using-providers.md](references/using-providers.md) for GitHub, GitLab, and Linear commands, gateway credentials, and provider environment variable names. Never look for credentials on disk or run a provider login flow.
+Read [using-providers.md](references/using-providers.md) for GitHub, GitLab, Linear, and Jira commands, gateway credentials, and provider environment variable names. Never look for credentials on disk or run a provider login flow.
 
 For gateway profiles, host allow rules, custom APIs, and Islo inference routing, read [gateway-integrations.md](../platform/references/gateway-integrations.md).
