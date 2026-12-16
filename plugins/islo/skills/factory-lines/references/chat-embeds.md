@@ -232,7 +232,7 @@ When the user asks to add, connect, or use an MCP server in this chat, post one 
 
 When an MCP fails to connect, or an MCP tool call fails with an auth or policy error, stop dependent work and post its card again once per server per turn even if an earlier card says Ready. Put one sentence naming that server's reported reason immediately before each card, then end the turn.
 
-- "Request blocked by gateway policy" or "requires credential injection" takes precedence over any auth marker, including `AUTH_HEADER_REJECTED`: use the plain card and say the gateway profile blocks the host.
+- Use the plain card for "Request blocked by gateway policy" (the gateway profile blocks the host) or "requires credential injection" (the gateway has no matching credential injection rule for this MCP); these override auth markers, including `AUTH_HEADER_REJECTED`.
 - Add `&reason=auth` for "Credential injection failed", `AUTH_HEADER_REJECTED`, "rejected the Authorization header", "Authentication required", or HTTP 401; describe "Credential injection failed" as the gateway being unable to supply credentials, without claiming a revoked token.
 - Never tell the user to run `/mcp`, `claude mcp`, or sign in inside the sandbox, even if Claude suggests it; use the card instead.
 
