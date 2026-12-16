@@ -57,6 +57,29 @@ jq -n --arg id "$ISSUE_UUID" --arg body "Your comment here." '{query:"mutation($
 
 For a multi-paragraph comment, write the Markdown to a file and use `--rawfile body /tmp/linear-comment.md` instead of `--arg body`.
 
+## Jira
+
+Use the [site lookup](../SKILL.md#check-connection-status) first: call `islo api /integrations/jira/sites`, match the requested hostname in `items`, and require `state == "active"`. Follow `next_cursor` if needed. If no active site matches, ask the user to connect or repair it under **Settings → Integrations → Atlassian → Workspace → Jira sites**, then repeat the lookup. The cloud ID comes from the response, not from the user.
+
+Build the REST base from the active matching item's `cloud_id`. In a sandbox, send **no Authorization header** and no token: the gateway supplies the tenant's Islo Jira app credential for that active site.
+
+```bash
+# Set this from the matching active item returned by the site lookup.
+jira_cloud_id="<cloud_id>"
+jira_base_url="https://api.atlassian.com/ex/jira/${jira_cloud_id}/rest/api/3/"
+
+# GET /myself: inspect the app identity.
+curl -sS "${jira_base_url}myself"
+
+# POST /search/jql: read issues (the POST performs a search, not a write).
+curl -sS "${jira_base_url}search/jql" \
+  --json '{"jql":"project = DEMO ORDER BY updated DESC","maxResults":10,"fields":["summary","status"]}'
+```
+
+The gateway rejects direct `https://<site>.atlassian.net/rest/api/3/...` REST URLs. Always use `https://api.atlassian.com/ex/jira/<cloud_id>/rest/api/3/`; knowing the hostname alone does not authorize a site. Gateway credentials remain limited to active sites connected to the caller's tenant.
+
+The app acts as itself: `/myself` identifies an `accountType: app` user, not the human who started the run. Jira project access and actions use the app's permissions. Connection status does not authorize external writes.
+
 ## Other providers
 
 To find available environment variable names without printing their values:
