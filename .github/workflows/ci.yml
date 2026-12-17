@@ -14,6 +14,10 @@ jobs:
         run: |
           python3 scripts/validate_manifest_shapes.py
           python3 scripts/test_factory_examples_validation.py
+      - name: Lint skill structure and prose against the shrinking baseline
+        run: |
+          python3 scripts/validate_skill_structure.py
+          python3 scripts/test_validate_skill_structure.py
       - name: Lint bundled Line examples (bounded loops, summaries, catalog)
         run: python3 scripts/validate_line_examples.py
       - name: Enforce Agent-only new-Line guidance
@@ -39,6 +43,7 @@ jobs:
         run: bash scripts/sync_plugin_manifests.sh --check
 
   skills:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-latest
     env:
       ISLO_API_KEY: ${{ secrets.ISLO_API_KEY }}
@@ -47,8 +52,8 @@ jobs:
       - name: Validate skill commands and manifest examples against the islo CLI
         run: |
           if [ -z "$ISLO_API_KEY" ]; then
-            echo "ISLO_API_KEY secret not set; skipping CLI-backed validation (run locally instead)"
-            exit 0
+            echo "::error::ISLO_API_KEY secret is required for CLI-backed validation on main and same-repository PRs"
+            exit 1
           fi
           curl -fsSL https://islo.dev/install.sh | bash
           export PATH="$HOME/.islo/bin:$PATH"

@@ -124,6 +124,8 @@ npx skills add islo-labs/skills -y --copy --all
 Keep each SKILL.md a lean router and move details into one-level reference files. CI runs these; run them locally before publishing:
 
 ```bash
+python3 scripts/validate_skill_structure.py
+python3 scripts/test_validate_skill_structure.py
 python3 scripts/validate_agent_only_lines.py
 python3 scripts/test_agent_only_lines.py
 python3 scripts/validate_manifest_shapes.py
@@ -138,6 +140,18 @@ bash plugins/islo/skills/factory-lines/scripts/validate_examples.sh
 ```
 
 The canonical plugin manifest is `plugins/islo/.claude-plugin/plugin.json`; edit it and run `scripts/sync_plugin_manifests.sh` to refresh the per-platform copies.
+
+### Writing skills
+
+- Frontmatter `name` must match the skill folder, use lowercase letters, digits and hyphens, and contain at most 64 characters. `description` must be nonempty and at most 1024 characters.
+- Keep `SKILL.md` to 500 lines or fewer. Link every file under the skill's `references/` directly from `SKILL.md`; a reference must not link to another reference in the same skill.
+- References over 100 lines need a table of contents in the first 30 lines: use a “Contents”, “Table of contents”, or “On this page” heading with section links, or an inline `Contents:` list of links.
+- Relative Markdown links and `#anchors` must resolve. The checker supports inline/image links and reference-style links, and ignores fenced code and external or site-rooted URLs.
+- Avoid these filler words and phrases outside fenced code (case insensitive): “seamless”, “robust”, “leverage”, “delve”, “comprehensive”, “crucial”, “it's important to note”, “in order to”, and “please note”.
+
+`scripts/skill_structure_baseline.json` records existing violations, including repeated occurrences. New violations fail CI. When fixing a listed violation, remove its matching entry; stale entries also fail CI. Keep the baseline shrinking rather than adding entries for new work.
+
+CI runs the structure checker and unit tests in the `manifests` job. The CLI-backed `skills` job skips fork PRs only; main and same-repository PRs require the `ISLO_API_KEY` repository secret and fail if it is missing.
 
 ## Release
 
