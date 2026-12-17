@@ -1,5 +1,7 @@
 # Agents and Managers
 
+## Contents
+
 - [Agent examples](#agent-examples)
 - [Pair harnesses and models](#pair-harnesses-and-models)
 - [Knowledge for declarative content](#use-knowledge-for-declarative-content)
