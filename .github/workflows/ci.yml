@@ -47,6 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ISLO_API_KEY: ${{ secrets.ISLO_API_KEY }}
+      ISLO_FACTORY: islo
     steps:
       - uses: actions/checkout@v4
       - name: Validate skill commands and manifest examples against the islo CLI
