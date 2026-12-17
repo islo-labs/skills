@@ -20,8 +20,8 @@ Every other case follows the full flow below unchanged. That includes your own a
 
 ## Record the run and wait
 
-1. Before starting, follow [bounded Line-run discovery](line-run-discovery.md) in the selected Factory. Match exact identifiers, params, and origin to the same work. If a matching run is active, observe it instead of starting another. After a lost start response, use the same bounded lookup. If a page fails or the earlier start outcome remains uncertain, report the lookup incomplete and do not start another run.
-2. Record the run ID, Line name, Factory, URL, and start time immediately. Resolve `factory.key` with `islo factory current --factory KEY_OR_UUID --output json`. Follow [chat links](chat-embeds.md) for the URL `/factories/FACTORY_KEY/runs/lines/RUN_ID`. Preserve a known explicit URL if key lookup fails; never start another run because link lookup failed.
+1. Before starting, follow [bounded Line-run discovery](../SKILL.md#line-run-discovery) in the selected Factory. Match exact identifiers, params, and origin to the same work. If a matching run is active, observe it instead of starting another. After a lost start response, use the same bounded lookup. If a page fails or the earlier start outcome remains uncertain, report the lookup incomplete and do not start another run.
+2. Record the run ID, Line name, Factory, URL, and start time immediately. Use [Factory-key resolution](../../islo-chat-cards/SKILL.md#factory-key-resolution) for its link; never start another run because link lookup failed.
 3. Tell the user once: "Started line `<line>` (run `<id>`). Waiting for it to finish." Include the run link.
 4. Read status immediately, then wait with a sleep or await tool before each new poll. Use delays of 15 seconds, 30 seconds, 60 seconds, then 60–120 seconds. Split a delay into shorter awaits if the chat's tool limit requires it. Never busy-poll or end the turn expecting the run to wake you later.
 

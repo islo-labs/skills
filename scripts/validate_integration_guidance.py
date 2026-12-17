@@ -24,7 +24,10 @@ def validate_text(content: str) -> list[int]:
 
 def main() -> int:
     failures = []
-    for name in ("factory-lines", "platform"):
+    for name in (
+        "islo-getting-started", "islo-create-lines", "islo-line-runs",
+        "islo-machines", "islo-jobs", "islo-chat-cards", "platform",
+    ):
         for path in sorted((SKILLS / name).rglob("*.md")):
             for number in validate_text(path.read_text()):
                 failures.append(
@@ -37,7 +40,7 @@ def main() -> int:
     if failures:
         print("\n".join(failures))
         return 1
-    print("Integration connection guidance agrees across both skills.")
+    print("Integration connection guidance agrees across the workflow skills and platform.")
     return 0
 
 

@@ -1,8 +1,8 @@
 # Harness, model, and Knowledge for internal Jobs
 
-Read this reference only when the user explicitly asks to maintain an existing Job or `job.toml`. It does not provide a fallback for new Lines. Shared Agent guidance lives in [agents-and-managers.md](agents-and-managers.md#pair-harnesses-and-models).
+Read this reference only when the user explicitly asks to maintain an existing Job or `job.toml`. It does not provide a fallback for new Lines. Shared Agent guidance lives in [agents-and-managers.md](../../islo-create-lines/references/agents-and-managers.md#pair-harnesses-and-models).
 
-Internal Job stages declare harness and model on the Job's `run_agent` step (`job-manifest.md`). Pair them: the harness picks the protocol, model catalog, and host. A model id from the wrong catalog is a failed run, not a helpful 422. Configure reusable Agents with `islo schema agent` and [agents-and-managers.md](agents-and-managers.md), not with the Job-only fields below.
+Internal Job stages declare harness and model on the Job's `run_agent` step (`job-manifest.md`). Pair them: the harness picks the protocol, model catalog, and host. A model id from the wrong catalog is a failed run, not a helpful 422. Configure reusable Agents with `islo schema agent` and [agents-and-managers.md](../../islo-create-lines/references/agents-and-managers.md), not with the Job-only fields below.
 
 Do not write field shapes from memory — confirm `model_provider` and env keys against `islo schema job --short`. Treat the fragments below as pairing patterns, not drop-in jobs.
 
@@ -65,7 +65,7 @@ model = "<id from agent --list-models>"
 
 Job VMs do not receive a personal Cursor key. Interactive `islo use` stamps the user identity. Job provision is tenant-only: it looks up the tenant Cursor slot (`cursor-org`). A personal Cursor connection is not enough for jobs; the required scope is Tenant.
 
-Follow the [integrations skill](../../integrations/SKILL.md#check-connection-status) for the connection check and the [chat connection gate](chat-embeds.md#integration-connect-cards) for connect cards and waiting.
+Follow the [integrations skill](../../integrations/SKILL.md#check-connection-status) for the connection check and the [chat connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) for connect cards and waiting.
 
 Claimed session outputs are prompt-only. The agent must emit the claimed keys; JSON that appears only in chat while the CLI hangs will not harvest.
 
@@ -87,4 +87,4 @@ Omit `model` to use the injected default (`kimi-k2.7-code`). Claimed session out
 - Attach Knowledge to an internal Job with `run_agent` prompt bindings (`{ type = "knowledge", slug = "..." }`) or `run_agent.knowledge` per `islo schema job --short`.
 - Deploy Knowledge before internal Jobs that reference it.
 
-For content rules, see [Knowledge for declarative content](agents-and-managers.md#use-knowledge-for-declarative-content). In an existing Job, check out procedures with the fetch-or-clone step from `job-manifest.md` and point a short literal prompt at the file.
+For content rules, see [Knowledge for declarative content](../../islo-create-lines/references/agents-and-managers.md#use-knowledge-for-declarative-content). In an existing Job, check out procedures with the fetch-or-clone step from `job-manifest.md` and point a short literal prompt at the file.

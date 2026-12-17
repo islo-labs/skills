@@ -1,5 +1,20 @@
 # Sandboxes and snapshots
 
+## Contents
+
+- [Default command](#default-command)
+- [Built-in agents](#built-in-agents)
+- [Project setup](#project-setup)
+- [Common commands](#common-commands)
+- [Environments](#environments)
+- [Sources](#sources)
+- [Default image](#default-image)
+- [Sandbox modes (jobs and webhook templates)](#sandbox-modes-jobs-and-webhook-templates)
+- [Sessions and tasks](#sessions-and-tasks)
+- [Snapshots](#snapshots)
+- [Port forwarding, sharing, SSH, logs](#port-forwarding-sharing-ssh-logs)
+- [Tenancy and keys](#tenancy-and-keys)
+
 Creating, connecting to, executing in, pausing, resuming, and deleting Islo sandboxes, and saving state as snapshots.
 
 ## Default command
@@ -17,7 +32,7 @@ islo use --agent opencode
 
 There are no separate `islo create` or `islo exec` commands; `islo use <name> -- <command>` is the exec path.
 
-In Agent chat, after `islo use` creates or resumes a sandbox, post its [sandbox card](../../factory-lines/references/chat-embeds.md#supported-views) alone in its own paragraph.
+In Agent chat, after `islo use` creates or resumes a sandbox, post its [sandbox card](../../islo-chat-cards/references/resources.md#supported-views) alone in its own paragraph.
 
 ## Built-in agents
 
@@ -60,13 +75,13 @@ islo environment create --name production --variable PUBLIC_FLAG=enabled
 islo use <name> --environment production
 ```
 
-After creating an environment successfully, post exactly one card link in its own paragraph following [creation outcomes](../../factory-lines/references/chat-embeds.md#creation-outcomes). Use the ID returned by the CLI, URL-encode it, and keep environments tenant-scoped with no Factory prefix. Do not expose variable or secret values in the card text.
+After creating an environment successfully, post exactly one card link in its own paragraph following [creation outcomes](../../islo-chat-cards/references/outcomes-and-runs.md#creation-outcomes). Use the ID returned by the CLI, URL-encode it, and keep environments tenant-scoped with no Factory prefix. Do not expose variable or secret values in the card text.
 
-If a required name has no saved value, do not ask for the value in chat. Use an [environment setup card](../../factory-lines/references/chat-embeds.md#environment-setup-cards).
+If a required name has no saved value, do not ask for the value in chat. Use an [environment setup card](../../islo-chat-cards/references/setup-and-connect.md#environment-setup-cards).
 
 ## Sources
 
-For private repositories, follow the [integrations skill](../../integrations/SKILL.md#check-connection-status) for the connection check and the [chat connection gate](../../factory-lines/references/chat-embeds.md#integration-connect-cards) for connect cards and waiting.
+For private repositories, follow the [integrations skill](../../integrations/SKILL.md#check-connection-status) for the connection check and the [chat connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) for connect cards and waiting.
 
 Clone repos during sandbox bootstrap with `--source` or the sources field in `islo.yaml` (shapes per `islo schema use`):
 
@@ -75,7 +90,7 @@ islo use my-sandbox --source github://owner/repo
 islo use my-sandbox --source github://owner/repo:main
 ```
 
-Checkout happens during bootstrap, before your command or shell. Do not embed tokens in clone URLs. `Repository not found` on a private repo can mean the integration lacks access. Before investigating the repository path, re-check status with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../factory-lines/references/chat-embeds.md#integration-connect-cards) for cards and waiting.
+Checkout happens during bootstrap, before your command or shell. Do not embed tokens in clone URLs. `Repository not found` on a private repo can mean the integration lacks access. Before investigating the repository path, re-check status with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) for cards and waiting.
 
 ## Default image
 

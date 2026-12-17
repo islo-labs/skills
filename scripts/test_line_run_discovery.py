@@ -6,14 +6,14 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "plugins/islo/skills/factory-lines"
+SKILL = ROOT / "plugins/islo/skills/islo-line-runs"
 
 
 class LineRunDiscoveryTests(unittest.TestCase):
     def test_entrypoint_and_prerun_guidance_load_bounded_discovery(self):
-        for path in (SKILL / "SKILL.md", SKILL / "references/wait-for-line-runs.md"):
-            with self.subTest(path=path):
-                self.assertIn("line-run-discovery.md", path.read_text())
+        self.assertIn("references/line-run-discovery.md", (SKILL / "SKILL.md").read_text())
+        self.assertIn("../SKILL.md#line-run-discovery",
+                      (SKILL / "references/wait-for-line-runs.md").read_text())
 
     def test_discovery_contract_has_explicit_limits_and_identity_checks(self):
         text = (SKILL / "references/line-run-discovery.md").read_text()

@@ -1,6 +1,6 @@
 # Maintain existing standalone Jobs
 
-Read this reference only when the user explicitly asks to maintain an existing Job or `job.toml`. For a new automation goal, start with `factory-design.md` and use Agent stages. Leave existing Job stages in place and add no new ones.
+Follow the [Job maintenance scope](../SKILL.md) before using this reference.
 
 ## Workflow
 
@@ -44,4 +44,4 @@ islo job rm <name>
 
 ## Outcome in chat
 
-After successfully deploying an explicitly requested standalone Job, post exactly one card in its own paragraph. Use the Factory key from `factory.key` in `islo factory current --output json` with the deployment's Factory selection, and URL-encode the Job name. Follow [chat-embeds.md](chat-embeds.md#creation-outcomes). Do not post cards for internal Jobs compiled from Agent stages.
+After successfully deploying an explicitly requested standalone Job, follow [creation outcomes](../../islo-chat-cards/references/outcomes-and-runs.md#creation-outcomes). Do not post cards for internal Jobs compiled from Agent stages.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate every `islo ...` command in fenced bash blocks across both skills
+# Validate every `islo ...` command in fenced bash blocks across the workflow skills and platform
 # against the installed CLI: the subcommand path must resolve and every --flag
 # must appear in that subcommand's --help output.
 set -euo pipefail
@@ -18,7 +18,10 @@ if subprocess.run(["which", "islo"], capture_output=True).returncode != 0:
     sys.exit("islo CLI not on PATH")
 
 md_files = sorted(
-    p for d in ("factory-lines", "platform")
+    p for d in (
+        "islo-getting-started", "islo-create-lines", "islo-line-runs",
+        "islo-machines", "islo-jobs", "islo-chat-cards", "platform",
+    )
     for p in (skills_root / d).rglob("*.md")
     if (skills_root / d).is_dir()
 )

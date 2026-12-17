@@ -8,7 +8,7 @@ An Agent is reusable across Lines. It belongs to one Factory and uses one Machin
 | Decision | Typed classification or scoring | `questions` with `choice`, `score`, or other kinds exposed by the schema; optional System One model |
 | Prompt | Open-ended judgment, repository work, or tool use | `harness`, `model`, `prompt`, optional effort, Skills, and MCP servers |
 
-Build new Lines from Agent stages only. If `islo schema agent` and `islo schema factory --short` cannot express a required capability, report the missing capability and stop the dependent design and deployment. Do not author a Job or consult the Job schema for a fallback. Leave existing Job stages in place and add no new ones. Read Job references only when the user explicitly asks to maintain an existing Job or `job.toml`.
+Follow the [Agent-only capability boundary](../SKILL.md#agent-only-lines).
 
 ## Agent examples
 
@@ -70,7 +70,7 @@ The harness determines the protocol, catalog, and host. Confirm the supported `h
 
 Codex uses OpenAI Responses and Claude uses Anthropic Messages. A shared marketing name does not prove protocol compatibility. Do not put Anthropic-only ids on Codex or send Islo catalog ids to direct OpenAI routing. Cursor also omits `model_provider`. For OpenCode, prefer aliases for slash-containing ids so the CLI does not interpret the prefix as a provider name.
 
-Follow the [integrations skill](../../integrations/SKILL.md#check-connection-status) for provider checks and the [chat connection gate](chat-embeds.md#integration-connect-cards) for connect cards and waiting. The platform skill's gateway reference covers inference URLs, gateway proxying, and phantom tokens.
+Follow the [integrations skill](../../integrations/SKILL.md#check-connection-status) for provider checks and the [chat connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) for connect cards and waiting. The platform skill's gateway reference covers inference URLs, gateway proxying, and phantom tokens.
 
 ## Use Knowledge for declarative content
 
@@ -86,7 +86,7 @@ For a Script Agent, keep commands deterministic and idempotent where retries are
 
 Validate every complete Agent configuration with `islo agent validate` before saving it.
 
-To add an MCP server to the current Agent chat, post an [MCP setup card](chat-embeds.md#mcp-setup-cards); the rest of this paragraph is for Line Agents. List every remote MCP server used by a Prompt Agent in the blueprint. An Agent's MCP declaration does not by itself authorize network access: configure the Machine's gateway profile with an allow rule for each required host and an appropriate authentication rule. Connect credentials locally; never paste them into an Agent manifest or prompt. Verify a server's connectivity with an approved, read-only request before the Agent depends on it. A provider connection can still be invisible to sandbox-side reads, so use local CLI status for that check.
+To add an MCP server to the current Agent chat, post an [MCP setup card](../../islo-chat-cards/references/setup-and-connect.md#mcp-setup-cards); the rest of this paragraph is for Line Agents. List every remote MCP server used by a Prompt Agent in the blueprint. An Agent's MCP declaration does not by itself authorize network access: configure the Machine's gateway profile with an allow rule for each required host and an appropriate authentication rule. Connect credentials locally; never paste them into an Agent manifest or prompt. Verify a server's connectivity with an approved, read-only request before the Agent depends on it. A provider connection can still be invisible to sandbox-side reads, so use local CLI status for that check.
 
 The built-in Manager is the default for Line routing. Only a Prompt Agent can be a custom Manager. Use one when reusable routing behavior or a chosen harness/model is needed. Its Agent has its own Machine; prepare that Machine first. The Agent prompt carries reusable policy. A Line-specific `manager.prompt`, where supported by the installed schema, replaces the reusable prompt for that Line. Do not combine a Manager Agent with legacy `[agent.instructions]`; transition instructions describe individual routing decisions. Check `islo schema factory --short` for the currently supported Manager form.
 
