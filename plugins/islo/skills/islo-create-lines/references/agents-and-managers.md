@@ -1,5 +1,13 @@
 # Agents and Managers
 
+## Contents
+
+- [Agent examples](#agent-examples)
+- [Pair harnesses and models](#pair-harnesses-and-models)
+- [Knowledge for declarative content](#use-knowledge-for-declarative-content)
+- [Validate and connect Agents](#validate-and-connect-agents)
+- [Bedrock models](#bedrock-models)
+
 An Agent is reusable across Lines. It belongs to one Factory and uses one Machine. Check `islo schema agent` before choosing its type or fields:
 
 | Agent type | Use for | Configuration |
@@ -91,3 +99,28 @@ To add an MCP server to the current Agent chat, post an [MCP setup card](../../i
 The built-in Manager is the default for Line routing. Only a Prompt Agent can be a custom Manager. Use one when reusable routing behavior or a chosen harness/model is needed. Its Agent has its own Machine; prepare that Machine first. The Agent prompt carries reusable policy. A Line-specific `manager.prompt`, where supported by the installed schema, replaces the reusable prompt for that Line. Do not combine a Manager Agent with legacy `[agent.instructions]`; transition instructions describe individual routing decisions. Check `islo schema factory --short` for the currently supported Manager form.
 
 Two Agent stages in one Line run with the same `sandbox_name` share the Machine-backed filesystem, while retaining separate Agent sessions. Every Agent sharing the sandbox must reference the same Machine. This applies to sequential stages; two parallel group members cannot share a sandbox. The default `<agent>-{{line_run_id}}` also collides when the same Agent occupies two members, so give each its own `sandbox_name`. Choose distinct names for isolation. Do not imply that separate Machines can share one stage workspace or that one session's conversation becomes another's context. Pass semantic outputs explicitly between interactions.
+
+## Bedrock models
+
+Amazon Bedrock is available only when `islo api /tenants/regions` returns a region with a non-null `bedrock_aws_region`; it then uses that BYOC deployment's own AWS account. If no region has one, tell the user Bedrock is not enabled for their tenant and do not offer `model_provider = "bedrock"`. Only Claude and Codex support `model_provider = "bedrock"`. Never put AWS access keys, an STS session, or a real Bedrock token in a Machine, Agent, or manifest.
+
+Read the tenant's allowed regions from the sandbox:
+
+```bash
+islo api /tenants/regions
+```
+
+Find a region with a non-null `bedrock_aws_region`. Discover models from a sandbox **in that compute region**, using its AWS region in the URL. If the sandbox is in another region, explain that Bedrock can only be listed from its region and keep the requested IDs unresolved. Do not guess IDs. `AWS_BEARER_TOKEN_BEDROCK` exists only inside Bedrock Claude and Codex runs, including Bedrock chats; it is an Islo placeholder that the gateway strips before signing with the deployment's own IAM credentials. When it is set, use it. If it is missing, do not discover or guess; use an exact ID the user provides, or ask them to run discovery from a Bedrock chat in that compute region.
+
+```bash
+curl --fail-with-body "https://bedrock.<bedrock_aws_region>.amazonaws.com/inference-profiles?typeEquals=SYSTEM_DEFINED&maxResults=1000" \
+  -H "Authorization: Bearer $AWS_BEARER_TOKEN_BEDROCK"
+```
+
+Follow `nextToken` until absent, using `--get --data-urlencode "nextToken=$next_token"` with the same endpoint, system-defined filter and headers. Keep active system-defined profiles. Use the exact returned `inferenceProfileId`; do not invent IDs from display names. Foundation-model listing is unavailable with this deployment's permissions.
+
+Choose only models compatible with the harness API on `bedrock-runtime`; active text discovery and an `openai.` prefix alone do not prove that compatibility. `anthropic.` IDs, optionally prefixed by `us.`, `us-gov.`, `eu.`, `apac.`, `jp.`, `au.`, or `global.`, use `harness = "claude"`. Codex uses the Responses API on `bedrock-runtime`: select a discovered system-defined inference profile for a supported closed-weight GPT model, such as `us.openai.gpt-5.6-sol` or `global.openai.gpt-5.6-sol`, only when that exact ID appears in the results. Preserve the exact discovered profile ID. Do not select bare GPT foundation IDs, GPT OSS (`openai.gpt-oss-…`, including all region/global inference-profile variants), or any Mantle-only model; GPT OSS Responses requires `bedrock-mantle`, which this integration does not support. See [AWS Responses API endpoint compatibility](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html#bedrock-mantle-models). Other vendors are not supported in this preview.
+
+Save `model_provider = "bedrock"`, that harness, and the supported discovered ID. Omit effort for both harnesses. Bedrock Agents must run in that compute region: set the region on the Line, or make it the tenant default. The web API supplies `bedrock_aws_region` at dispatch and rejects other destinations; do not save `aws_region` on an Agent or set Machine-wide Bedrock mode variables.
+
+Continue the usual Agent/Line approval workflow. A failed discovery is an access or setup problem; report it and keep the requested model choice unresolved instead of substituting an Islo model. If the requested model is unsupported or its runtime Responses compatibility is unknown, explain that limit and leave the choice unresolved; do not save an Agent with that model or silently substitute another model.
