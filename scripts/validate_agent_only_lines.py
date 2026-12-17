@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 
-SKILL = Path(__file__).resolve().parents[1] / "plugins/islo/skills/factory-lines"
+SKILL = Path(__file__).resolve().parents[1] / "plugins/islo/skills/islo-create-lines"
 NEW_LINE_FILES = (
     "SKILL.md",
     "references/create-a-line.md",

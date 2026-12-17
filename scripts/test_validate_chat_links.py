@@ -35,7 +35,7 @@ class ChatLinkTests(unittest.TestCase):
             '/anything?view=chip',
             '/anything',
             'https://example.com/anything?view=cards',
-            '../../factory-lines/references/chat-embeds.md#supported-views',
+            '../../islo-chat-cards/references/resources.md#supported-views',
         ):
             with self.subTest(url=url):
                 self.assertEqual(validator.violations(f'[Object]({url})'), [])

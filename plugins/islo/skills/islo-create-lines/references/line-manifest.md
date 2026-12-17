@@ -1,5 +1,15 @@
 # Line manifests
 
+## Contents
+
+- [Manager Agent example](#manager-agent-example)
+- [Script, Decision, and Prompt Agent stages](#script-decision-and-prompt-agent-stages)
+- [Run one Agent several times in parallel](#run-one-agent-several-times-in-parallel)
+- [Check the schema against the validator](#check-the-schema-against-the-validator)
+- [Policy the schema does not state](#policy-the-schema-does-not-state)
+- [Failed stages and opting out of recovery](#failed-stages-and-opting-out-of-recovery)
+- [Parallel groups and joins](#parallel-groups-and-joins)
+
 Do not reconstruct `line.toml` from this skill. Confirm every key against the live schema:
 
 ```bash
@@ -155,10 +165,10 @@ concurrency = 3
 
 - Omit `[manager]` for the built-in Manager. Legacy `[agent.instructions]` is valid only without `[manager]`. Agentic transition instructions apply to that transition. Reusable Agent prompts live in the Agent configuration; optional Agent-stage overrides live in the Line.
 - A line declares identity, what starts a run, Agent interactions, and routing. Prefer a reusable Script Agent for deterministic commands, a Decision Agent for typed choice or score questions, and a Prompt Agent for open-ended judgment or tool use. Harness and model belong only to Agent types that expose them in `islo schema agent`.
-- Agent-stage contracts vary by Agent type and installed CLI version. Inspect `params`, `outputs`, and transition bindings with `islo schema factory --short` and `islo schema agent`. If the summary omits a required field, validate a draft as described above before concluding that it is unavailable. If validation cannot express the capability, report it and stop dependent design and deployment. Do not author a Job or consult the Job schema for a fallback. New Lines use Agent stages only; leave existing Job stages in place and add no new ones.
+- Agent-stage contracts vary by Agent type and installed CLI version. Inspect `params`, `outputs`, and transition bindings with `islo schema factory --short` and `islo schema agent`. If the summary omits a required field, validate a draft as described above before concluding that it is unavailable. Apply the [Agent-only capability boundary](../SKILL.md#agent-only-lines) if validation cannot express the capability.
 - Agent stages with the same `sandbox_name` share one Machine-backed filesystem for that Line run, but keep separate sessions. Every Agent sharing that sandbox must use the same Machine; validate this before deploy. Shared sandboxes are for sequential stages: parallel group members must have different names, including when they use the same Agent.
 - Line run schedules live in `[trigger]`; a line run schedule created any other way is reverted on the next line deploy. Factory Machine refresh schedules are separate and live in the Machine spec (see `machines.md`).
-- Follow the complete dependency and deploy order in [create-a-line.md](create-a-line.md).
+- Follow the complete dependency and deploy order in [create-a-line.md](../SKILL.md#create-a-line).
 - Reserved agentic option names belong to line controls. Do not reuse them as option labels.
 - Trigger field shapes and the condition AST are in the schema; wiring (selectors, filters, one-real-event verify) is in `triggers.md`.
 
@@ -322,4 +332,4 @@ How the run moves after a group:
   candidate, the run parks with every member's result.
 - A failed member parks the run for the Manager, and a join waits while any
   stage in its `from` has a failed latest result. Recovery commands are in
-  [run controls](run-control-and-debugging.md#parallel-groups).
+  [run controls](../../islo-line-runs/references/run-control-and-debugging.md#parallel-groups).

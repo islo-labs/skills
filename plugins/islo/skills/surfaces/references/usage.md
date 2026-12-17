@@ -19,7 +19,7 @@ Choose useful user-facing interfaces from the repository and running stack. A ru
 
 ## Knowledge
 
-Use a knowledge Surface for a stored Markdown report, image, video, audio, or HTML document. Create the item before opening it with `islo surface knowledge SLUG`. The canvas follows updates to that slug. Read [Knowledge surfaces](knowledge.md) for creation commands, media embeds, and HTML constraints.
+Use a knowledge Surface for a stored Markdown report, image, video, audio, or HTML document. Create the item before opening it with `islo surface knowledge SLUG`. The canvas follows updates to that slug. Read [Knowledge surfaces](../SKILL.md#knowledge) for creation commands, media embeds, and HTML constraints.
 
 ## Web
 
