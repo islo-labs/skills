@@ -110,7 +110,7 @@ Read the tenant's allowed regions from the sandbox:
 islo api /tenants/regions
 ```
 
-Find a region with a non-null `bedrock_aws_region`. Discover models from a sandbox **in that compute region**, using its AWS region in the URL. If the sandbox is in another region, explain that Bedrock can only be listed from its region and keep the requested IDs unresolved. Do not guess IDs. Sandboxes receive `AWS_BEARER_TOKEN_BEDROCK` as an Islo placeholder, including chat sandboxes; the gateway strips it and signs with the deployment's own IAM credentials.
+Find a region with a non-null `bedrock_aws_region`. Discover models from a sandbox **in that compute region**, using its AWS region in the URL. If the sandbox is in another region, explain that Bedrock can only be listed from its region and keep the requested IDs unresolved. Do not guess IDs. When the sandbox has `AWS_BEARER_TOKEN_BEDROCK`, use it: it is an Islo placeholder that the gateway strips before signing with the deployment's own IAM credentials. If it is missing, do not discover or guess; use an exact ID the user provides, or ask them to run discovery from a chat sandbox in that compute region.
 
 ```bash
 curl --fail-with-body "https://bedrock.<bedrock_aws_region>.amazonaws.com/inference-profiles?typeEquals=SYSTEM_DEFINED&maxResults=1000" \
