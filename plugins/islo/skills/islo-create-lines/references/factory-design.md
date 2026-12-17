@@ -19,7 +19,7 @@ islo schema factory --short
 islo schema agent
 ```
 
-Also inspect tenant environments and gateway profiles. Choose the commands by [where you are running](../../islo-chat-cards/SKILL.md#where-you-are-running):
+Also inspect tenant environments and gateway profiles. Choose the commands by [where you are running](../../platform/SKILL.md#where-you-are-running):
 
 ```bash
 islo environment list  # outside a sandbox only

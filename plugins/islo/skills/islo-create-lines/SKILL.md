@@ -9,7 +9,7 @@ A Factory contains Machines, reusable Agents, and Lines. Machines supply the wor
 
 ## Workflow
 
-For a new Factory or a substantial change, read [factory-design.md](references/factory-design.md), resolve real choices from read-only inventory, then present one complete [Line draft](../islo-chat-cards/references/drafts.md#line-draft-cards). After approval, follow [create-a-line.md](references/create-a-line.md) in dependency order. Use the CLI to do the work; hand off only browser connections, secret entry, and commands blocked where you run. See [runtime context](../islo-chat-cards/SKILL.md#where-you-are-running).
+For a new Factory or a substantial change, read [factory-design.md](references/factory-design.md), resolve real choices from read-only inventory, then present one complete [Line draft](../islo-chat-cards/references/drafts.md#line-draft-cards). After approval, follow [create-a-line.md](references/create-a-line.md) in dependency order. Use the CLI to do the work; hand off only browser connections, secret entry, and commands blocked where you run. See [runtime context](../platform/SKILL.md#where-you-are-running).
 
 Before drafting or changing a Line, read the [quality checklist](references/line-best-practices.md) and bundled [good examples](lines-good-examples/README.md) and [bad examples](lines-bad-examples/README.md).
 

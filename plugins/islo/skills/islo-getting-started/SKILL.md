@@ -7,7 +7,7 @@ description: Find the next step toward a first successful Islo run. Use for onbo
 
 Read [first-run.md](references/first-run.md), inspect the selected Factory with read-only commands, name the observed step, and offer to do one next action yourself. Treat inventory failures as unknown. Do not treat deployment as completion of the first run.
 
-Use [create Lines](../islo-create-lines/SKILL.md) when setup needs creation or changes, including its approval boundary. Use [Machines](../islo-machines/SKILL.md) for lifecycle and readiness, and [Line runs](../islo-line-runs/SKILL.md) to inspect or start existing work. For environment commands and chat rendering, check [where you are running](../islo-chat-cards/SKILL.md#where-you-are-running).
+Use [create Lines](../islo-create-lines/SKILL.md) when setup needs creation or changes, including its approval boundary. Use [Machines](../islo-machines/SKILL.md) for lifecycle and readiness, and [Line runs](../islo-line-runs/SKILL.md) to inspect or start existing work. For environment commands and chat rendering, check [where you are running](../platform/SKILL.md#where-you-are-running).
 
 ## References
 

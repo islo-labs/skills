@@ -9,7 +9,7 @@ Read [machines.md](references/machines.md) for Machine layout, levels and lifecy
 
 For an existing preview or external cluster, read [remote-verification.md](references/remote-verification.md). Answer the approach question briefly before offering a draft. The Machine is the test controller; keep the target on its existing infrastructure.
 
-Apply the [approval boundary](../islo-create-lines/SKILL.md#approval-before-effects) before resource changes and external effects, the [Agent-only capability boundary](../islo-create-lines/SKILL.md#agent-only-lines) when designing a Line, and the [connection gate](../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) before deployment. For environment commands, check [runtime context](../islo-chat-cards/SKILL.md#where-you-are-running).
+Apply the [approval boundary](../islo-create-lines/SKILL.md#approval-before-effects) before resource changes and external effects, the [Agent-only capability boundary](../islo-create-lines/SKILL.md#agent-only-lines) when designing a Line, and the [connection gate](../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) before deployment. For environment commands, check [runtime context](../platform/SKILL.md#where-you-are-running).
 
 ## References
 

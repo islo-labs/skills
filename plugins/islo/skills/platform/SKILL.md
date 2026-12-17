@@ -11,8 +11,15 @@ Ground rules that apply everywhere:
 
 - The installed CLI is the source of truth. Use `islo schema <command>` and `--help` for exact flags; do not write config shapes from memory.
 - Claude Code, Cursor agent, and Codex are preinstalled in sandboxes. OpenCode is installed on first `islo use --agent opencode`. They run without in-sandbox auth when the matching integration (or Islo inference for OpenCode) is available.
-- This skill runs inside Islo sandboxes and in the user's own agent. Some tenant commands are blocked inside a sandbox, and cards render only in Agent chat; see [where you are running](../islo-chat-cards/SKILL.md#where-you-are-running).
+- This skill runs inside Islo sandboxes and in the user's own agent. Some tenant commands are blocked inside a sandbox, and cards render only in Agent chat; see [where you are running](#where-you-are-running).
 - Provider tokens stay out of sandboxes; follow the [integrations skill](../integrations/SKILL.md#check-connection-status) for the connection check and the [chat connection gate](../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) for connect cards and waiting.
+
+## Where you are running
+
+- **Inside an Islo sandbox**, including Agent chat or a Line stage (`ISLO_LINE_RUN_ID` set): never run `islo environment list` or `islo gateway ls`; they return `ACCESS_DENIED: Operation is not allowed from inside a sandbox`. Inspect attachments with `islo factory machine get <name>`. An access denial with that message also identifies a sandbox. Use app-relative card links in Agent chat.
+- **In the user's own agent**, such as local Claude Code, Cursor or Codex: tenant commands work; use full `https://app.islo.dev/...` URLs. Cards render only in Agent chat.
+
+Use the CLI to do authorized work. Send the user to the browser for connecting providers, entering secret values, and commands blocked where you run. Follow the [approval boundary](../islo-create-lines/SKILL.md#approval-before-effects) for effects and the [connection gate](../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) for provider setup and waiting.
 
 ## Install Islo in your own agent
 

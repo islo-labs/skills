@@ -34,7 +34,7 @@ A host allow rule does not create a route to a private VPC or cluster. Confirm t
 
 ## Inspect and prove the setup
 
-Inspect configuration according to [where you are running](../../islo-chat-cards/SKILL.md#where-you-are-running). For tenant-wide configuration, link [Environments](/settings/environments) and [Gateway](/settings/gateway). Never read environment values to check access.
+Inspect configuration according to [where you are running](../../platform/SKILL.md#where-you-are-running). For tenant-wide configuration, link [Environments](/settings/environments) and [Gateway](/settings/gateway). Never read environment values to check access.
 
 The draft card should identify the preview URL source, PR revision, test command, required key names, allowed hosts, and result destination. List deployment, test-data writes, and cleanup effects in `you_get.writes` for approval. Default to leaving an existing preview in place; do not assume the Line owns it.
 

@@ -15,13 +15,6 @@ Always use explicit `/factories/FACTORY_KEY/...` routes for Factory objects. Res
 
 If lookup fails, preserve a known explicit URL as a badge without `view` or with `view=chip`; do not request a card or guess a key. With no known explicit URL, describe the run in text until its Factory is identified. Environments, gateway profiles and integrations are tenant-scoped and have no Factory prefix. Chat URLs keep their documented `/factories/agent/chat/CHAT_ID` shape.
 
-## Where you are running
-
-- **Inside an Islo sandbox**, including Agent chat or a Line stage (`ISLO_LINE_RUN_ID` set): never run `islo environment list` or `islo gateway ls`; they return `ACCESS_DENIED: Operation is not allowed from inside a sandbox`. Inspect attachments with `islo factory machine get <name>`. An access denial with that message also identifies a sandbox. Use app-relative card links in Agent chat.
-- **In the user's own agent**, such as local Claude Code, Cursor or Codex: tenant commands work; use full `https://app.islo.dev/...` URLs. Cards render only in Agent chat.
-
-Use the CLI to do authorized work. Send the user to the browser for connecting providers, entering secret values, and commands blocked where you run. Follow the [approval boundary](../islo-create-lines/SKILL.md#approval-before-effects) for effects and the [connection gate](references/setup-and-connect.md#integration-connect-cards) for provider setup and waiting.
-
 ## References
 
 | Need | Read |
