@@ -6,7 +6,7 @@ import re
 from urllib.parse import parse_qs, urlsplit
 
 SKILLS = Path(__file__).resolve().parents[1] / "plugins/islo/skills"
-REFERENCE = SKILLS / "factory-lines/references/chat-embeds.md"
+REFERENCE = SKILLS / "islo-chat-cards/references/resources.md"
 URL = re.compile(r"https?://[^\s`<>\[\]()|]+|(?<![\w/])/(?!/)[^\s`<>\[\]()|]+")
 
 

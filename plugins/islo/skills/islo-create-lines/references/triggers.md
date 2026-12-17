@@ -1,5 +1,13 @@
 # Triggers
 
+## Contents
+
+- [Choosing](#choosing)
+- [Integration triggers](#integration-triggers)
+- [Schedules](#schedules)
+- [Line webhook trigger vs incoming webhook](#line-webhook-trigger-vs-incoming-webhook)
+- [Verifying a trigger end to end](#verifying-a-trigger-end-to-end)
+
 What starts a line run, and how to pick and wire it. Field shapes live in `line-manifest.md`; confirm against `islo schema factory --short`.
 
 ## Choosing
@@ -37,7 +45,7 @@ After `triggers get`, ask the user which resource to scope to. Do not copy team,
 | GitLab | Project (and which event) |
 | Slack | Workspace and channel |
 
-Check providers used by triggers and tools with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](chat-embeds.md#integration-connect-cards) for cards and waiting.
+Check providers used by triggers and tools with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Follow the [chat connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) for cards and waiting.
 
 ### GitLab events
 
@@ -91,7 +99,7 @@ Validate the **whole** draft, including outputs and transitions. Schema validati
 | Add `islo` to an existing unlabeled issue | Match |
 | Update a title while retaining `islo`, or remove `islo` | No match |
 
-Use the catalog payload shape (`type = "Issue"`, `data.id`, `data.labels` objects with `id` and `name`, and `updatedFrom.labelIds` for updates). Use synthetic local fixtures first. A documentation edit never authorizes deploying a Line or creating/changing real provider issues. See [the complete checklist and examples](line-best-practices.md).
+Use the catalog payload shape (`type = "Issue"`, `data.id`, `data.labels` objects with `id` and `name`, and `updatedFrom.labelIds` for updates). Use synthetic local fixtures first. A documentation edit never authorizes deploying a Line or creating/changing real provider issues. See [the complete checklist and examples](../SKILL.md#line-best-practices).
 
 ### Jira triggers
 
@@ -194,7 +202,7 @@ islo factory line-run list --line <name> --paged --limit 20
 islo factory triggers list
 ```
 
-Wait for the run started by your test event using [Waiting for line runs you start](wait-for-line-runs.md), then continue with its outputs.
+Wait for the run started by your test event using [Waiting for line runs you start](../../islo-line-runs/references/wait-for-line-runs.md), then continue with its outputs.
 
 The one-real-event procedure with an approved expected-effects checklist is in `create-a-line.md` under End-to-end verification.
 
