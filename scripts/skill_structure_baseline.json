@@ -1,0 +1,352 @@
+[
+  {
+    "path": "factory-lines/references/agents-and-managers.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/agents-and-managers.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#mcp-setup-cards"
+  },
+  {
+    "path": "factory-lines/references/chat-embeds.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: agents-and-managers.md#validate-and-connect-agents"
+  },
+  {
+    "path": "factory-lines/references/chat-embeds.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: questions.md"
+  },
+  {
+    "path": "factory-lines/references/chat-embeds.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: questions.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: agents-and-managers.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#creation-outcomes"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#environment-setup-cards"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: factory-design.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-best-practices.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-manifest.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-manifest.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-manifest.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: machines.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: run-control-and-debugging.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: triggers.md#linear-label-only-selection"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: triggers.md#verifying-a-trigger-end-to-end"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: wait-for-line-runs.md"
+  },
+  {
+    "path": "factory-lines/references/create-a-line.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: wait-for-line-runs.md"
+  },
+  {
+    "path": "factory-lines/references/factory-design.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/factory-design.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/factory-design.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#line-draft-cards"
+  },
+  {
+    "path": "factory-lines/references/factory-design.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: remote-verification.md"
+  },
+  {
+    "path": "factory-lines/references/first-run.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md"
+  },
+  {
+    "path": "factory-lines/references/first-run.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#environment-setup-cards"
+  },
+  {
+    "path": "factory-lines/references/first-run.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/first-run.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#line-draft-cards"
+  },
+  {
+    "path": "factory-lines/references/first-run.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#supported-views"
+  },
+  {
+    "path": "factory-lines/references/first-run.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: machines.md"
+  },
+  {
+    "path": "factory-lines/references/first-run.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: remote-verification.md"
+  },
+  {
+    "path": "factory-lines/references/first-run.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: wait-for-line-runs.md"
+  },
+  {
+    "path": "factory-lines/references/harness-models-knowledge.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: agents-and-managers.md"
+  },
+  {
+    "path": "factory-lines/references/harness-models-knowledge.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: agents-and-managers.md#pair-harnesses-and-models"
+  },
+  {
+    "path": "factory-lines/references/harness-models-knowledge.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: agents-and-managers.md#use-knowledge-for-declarative-content"
+  },
+  {
+    "path": "factory-lines/references/harness-models-knowledge.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/line-best-practices.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: create-a-line.md"
+  },
+  {
+    "path": "factory-lines/references/line-best-practices.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: triggers.md#linear-label-only-selection"
+  },
+  {
+    "path": "factory-lines/references/line-manifest.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: create-a-line.md"
+  },
+  {
+    "path": "factory-lines/references/line-manifest.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: run-control-and-debugging.md#parallel-groups"
+  },
+  {
+    "path": "factory-lines/references/machines.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#creation-outcomes"
+  },
+  {
+    "path": "factory-lines/references/machines.md",
+    "rule": "reference-toc",
+    "detail": "reference over 100 lines needs a linked table of contents in its first 30 lines"
+  },
+  {
+    "path": "factory-lines/references/remote-verification.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#environment-setup-cards"
+  },
+  {
+    "path": "factory-lines/references/remote-verification.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#line-draft-cards"
+  },
+  {
+    "path": "factory-lines/references/remote-verification.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: factory-design.md"
+  },
+  {
+    "path": "factory-lines/references/remote-verification.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: first-run.md#what-machine-levels-let-your-lines-do"
+  },
+  {
+    "path": "factory-lines/references/remote-verification.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-manifest.md"
+  },
+  {
+    "path": "factory-lines/references/run-control-and-debugging.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/run-control-and-debugging.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-manifest.md"
+  },
+  {
+    "path": "factory-lines/references/run-control-and-debugging.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-manifest.md#parallel-groups-and-joins"
+  },
+  {
+    "path": "factory-lines/references/run-control-and-debugging.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: questions.md"
+  },
+  {
+    "path": "factory-lines/references/run-control-and-debugging.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: wait-for-line-runs.md"
+  },
+  {
+    "path": "factory-lines/references/run-control-and-debugging.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: wait-for-line-runs.md"
+  },
+  {
+    "path": "factory-lines/references/standalone-jobs.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#creation-outcomes"
+  },
+  {
+    "path": "factory-lines/references/triggers.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md#integration-connect-cards"
+  },
+  {
+    "path": "factory-lines/references/triggers.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-best-practices.md"
+  },
+  {
+    "path": "factory-lines/references/triggers.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: wait-for-line-runs.md"
+  },
+  {
+    "path": "factory-lines/references/triggers.md",
+    "rule": "reference-toc",
+    "detail": "reference over 100 lines needs a linked table of contents in its first 30 lines"
+  },
+  {
+    "path": "factory-lines/references/wait-for-line-runs.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: chat-embeds.md"
+  },
+  {
+    "path": "factory-lines/references/wait-for-line-runs.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: line-run-discovery.md"
+  },
+  {
+    "path": "migrate-devin-automations/references/devin-automation-schema.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: ricco-example.md"
+  },
+  {
+    "path": "migrate-devin-automations/references/ricco-example.md",
+    "rule": "reference-toc",
+    "detail": "reference over 100 lines needs a linked table of contents in its first 30 lines"
+  },
+  {
+    "path": "platform/references/gateway-integrations.md",
+    "rule": "reference-index",
+    "detail": "reference is not linked from SKILL.md"
+  },
+  {
+    "path": "platform/references/knowledge.md",
+    "rule": "reference-index",
+    "detail": "reference is not linked from SKILL.md"
+  },
+  {
+    "path": "platform/references/sandboxes-and-snapshots.md",
+    "rule": "reference-index",
+    "detail": "reference is not linked from SKILL.md"
+  },
+  {
+    "path": "platform/references/sandboxes-and-snapshots.md",
+    "rule": "reference-toc",
+    "detail": "reference over 100 lines needs a linked table of contents in its first 30 lines"
+  },
+  {
+    "path": "platform/references/webhooks-and-sdk.md",
+    "rule": "reference-index",
+    "detail": "reference is not linked from SKILL.md"
+  },
+  {
+    "path": "surfaces/references/usage.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: knowledge.md"
+  },
+  {
+    "path": "views/references/runtime.md",
+    "rule": "reference-chain",
+    "detail": "reference links to another reference: authoring.md"
+  }
+]
