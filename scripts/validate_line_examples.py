@@ -15,7 +15,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / "plugins/islo/skills/factory-lines"
+SKILL = ROOT / "plugins/islo/skills/islo-create-lines"
 GOOD = SKILL / "lines-good-examples"
 BAD = SKILL / "lines-bad-examples"
 

@@ -2,7 +2,7 @@
 
 How to inspect, steer, and debug line runs. Verbs here match the current CLI contract.
 
-If you started the run for a chat request, follow [Waiting for line runs you start](wait-for-line-runs.md) before using recovery commands. The controls below do not authorize intervention in a run you are only observing.
+If you started the run for a chat request, follow [Waiting for line runs you start](../SKILL.md#wait-for-line-runs) before using recovery commands. The controls below do not authorize intervention in a run you are only observing.
 
 ## The verbs
 
@@ -19,8 +19,8 @@ islo factory line-run agent-turn <run-id> --stage-name <stage> --message "<messa
 - `stop` interrupts in-flight work and parks the run as `stopped`; `steer` resumes it.
 - `retry` reruns the latest failed stage (for a parallel group, every failed member) and continues the line. No flags; the failed stage is implied.
 - `steer` sends a stopped or finished run back to a named stage. Steering an active run returns 409; stop first, then steer. `--param` overrides merge over the stage's last attempt params and are type-coerced against the job manifest; unset params are inherited.
-- An open question alone does not block `steer` or `retry`. The Manager may interpret the person's exact free-text chat message as their answer and route accordingly. Never invent an answer without user input or dismiss remaining questions merely to route. For question delivery and reply handling, see [questions.md](questions.md).
-- A failed stage goes to the Line Manager, which follows the `line-manager-recovery` skill: plain retries until the stage's `max_attempts` (default 3) is reached, then up to two diagnosed recovery attempts, then stop. To opt a stage out, see "Failed stages and opting out of recovery" in [line-manifest.md](line-manifest.md).
+- An open question alone does not block `steer` or `retry`. The Manager may interpret the person's exact free-text chat message as their answer and route accordingly. Never invent an answer without user input or dismiss remaining questions merely to route. For question delivery and reply handling, see [questions.md](../SKILL.md#questions).
+- A failed stage goes to the Line Manager, which follows the `line-manager-recovery` skill: plain retries until the stage's `max_attempts` (default 3) is reached, then up to two diagnosed recovery attempts, then stop. To opt a stage out, see "Failed stages and opting out of recovery" in [line-manifest.md](../../islo-create-lines/references/line-manifest.md).
 - `ask` messages the line manager about the run: reassess, explain, or route.
 - `agent-turn` sends another turn to one stage's successful agent session. Use it for the stage's agent; use `ask` for the manager.
 
@@ -37,7 +37,7 @@ islo factory line-run agent-turn <run-id> --stage-name <stage> --message "<messa
 | Schedule reverted after a deploy | The schedule was created outside the manifest; move it into the line `[trigger]` |
 | Run stuck at a decision | `islo factory line-run status`, then stop, retry, or steer as fits |
 
-For trigger and provider failures, follow the [integrations skill](../../integrations/SKILL.md#check-connection-status) for the connection check and the [chat connection gate](chat-embeds.md#integration-connect-cards) for connect cards and waiting.
+For trigger and provider failures, follow the [integrations skill](../../integrations/SKILL.md#check-connection-status) for the connection check and the [chat connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) for connect cards and waiting.
 
 ## Debug loop for a failed stage
 
@@ -59,15 +59,15 @@ Once the aggregated debug API ships, `GET /factories/{ref}/line-runs/{run_id}/de
 
 After an Agent update, start a fresh Line run. Retrying an already visited stage keeps the Agent configuration that run first resolved.
 
-Only when explicitly asked to maintain an existing Job, deploy its updated version, update its existing Line binding, validate, redeploy, and start a fresh run. Leave existing Job stages in place and add no new ones. After a Machine update, wait for the Machine to return to ready before starting a fresh run.
+Only when explicitly asked to maintain an existing Job, deploy its updated version, update its existing Line binding, validate, redeploy, and start a fresh run. Follow the [Agent-only capability boundary](../../islo-create-lines/SKILL.md#agent-only-lines). After a Machine update, wait for the Machine to return to ready before starting a fresh run.
 
-Follow [Waiting for line runs you start](wait-for-line-runs.md) for the fresh run, then verify its final outputs before continuing the original task.
+Follow [Waiting for line runs you start](../SKILL.md#wait-for-line-runs) for the fresh run, then verify its final outputs before continuing the original task.
 
 ## Parallel groups
 
 These controls need CLI v0.93.0 or newer; check `islo factory line-run steer --help`.
 The examples use `plan -> [backend, ui] -> review` from
-[line-manifest.md](line-manifest.md#parallel-groups-and-joins), whose members declare `input`.
+[line-manifest.md](../../islo-create-lines/references/line-manifest.md#parallel-groups-and-joins), whose members declare `input`.
 
 ```bash
 # Redo both members, each with its own params (an object keyed by stage name)

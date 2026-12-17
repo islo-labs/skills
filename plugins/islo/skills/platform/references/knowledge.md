@@ -1,6 +1,6 @@
 # Knowledge
 
-Tenant knowledge items: memories, skills, and rules that agent steps can reference. Knowledge is for declarative content; procedural content is rejected at deploy and belongs in the repo (the factory-lines skill covers handing repo skills to agents).
+Tenant knowledge items: memories, skills, and rules that agent steps can reference. Knowledge is for declarative content; procedural content is rejected at deploy and belongs in the repo (the islo-create-lines skill covers handing repo skills to agents).
 
 ## Discovery
 

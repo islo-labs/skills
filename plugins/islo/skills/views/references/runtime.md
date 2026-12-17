@@ -38,4 +38,4 @@ Writes show a host-owned confirmation before they run. The confirmation is bound
 
 ## Capabilities and approval
 
-Declare what the View needs through the configure operation (see [Authoring and publishing](authoring.md)). Capabilities use bounded JSON-schema scopes: structural, type, enum, const and range constraints. Remote references, regex and combinators are not supported. Only the authorized owner outside a sandbox approves scope expansion.
+Declare what the View needs through the configure operation (see [Authoring and publishing](../SKILL.md#authoring)). Capabilities use bounded JSON-schema scopes: structural, type, enum, const and range constraints. Remote references, regex and combinators are not supported. Only the authorized owner outside a sandbox approves scope expansion.

@@ -6,7 +6,7 @@ import unittest
 
 MACHINES = (
     Path(__file__).resolve().parents[1]
-    / "plugins/islo/skills/factory-lines/references/machines.md"
+    / "plugins/islo/skills/islo-machines/references/machines.md"
 ).read_text()
 
 

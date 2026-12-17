@@ -1,5 +1,12 @@
 # Ricco: sanitized worked migration
 
+## Contents
+
+- [Export and inspect](#export-and-inspect)
+- [Schedule and behavior checks](#schedule-and-behavior-checks)
+- [Complete example card](#complete-example-card)
+- [From reviewed draft through approved deployment](#from-reviewed-draft-through-approved-deployment)
+
 This is an offline, ticket-derived reconstruction of “Ricco monthly vector health check,” **not a captured live Devin export**. No original export was attached to ISL-3447. The implementation sandbox reports a Devin connection but has neither `DEVIN_ORG_ID` nor `DEVIN_API_KEY`; that is insufficient to fetch the source. Never discover credentials on disk to fill this gap. On a real migration, replace the fixture with the authorized export and re-inspect every field. IDs, people, history, tools and network names here are sanitized examples, not claims about the user's tenant; `vectors.example.test` requires actual endpoint discovery.
 
 ## Export and inspect
@@ -181,7 +188,7 @@ This is a **shape-valid illustrative card**, not evidence of live validation or 
 
 This procedure is a worked **approval boundary**, not authorization to run the mutations below. Keep all resources unchanged while exporting, inspecting, inventorying and preparing local draft files. Resolve the example's blockers using live evidence; agree limits and effects; emit one complete revised card, then wait for the user to write `approve`.
 
-After that approval, read the current factory-lines creation and integrations guidance. Check required providers and wait for any missing connection using its normal connection gate. Inspect installed schemas/help again; author Machine/Agent/Line manifests from those schemas and the approved contracts. Save the Factory/tenant attachments first if approved, build/publish Machines, then validate/create each reusable Agent. Deploy the Line last, initially manual for isolation or with enforced scheduled `dry_run=true` as approved. Do not copy this example into schema fields.
+After that approval, read the current islo-create-lines creation and integrations guidance. Check required providers and wait for any missing connection using its normal connection gate. Inspect installed schemas/help again; author Machine/Agent/Line manifests from those schemas and the approved contracts. Save the Factory/tenant attachments first if approved, build/publish Machines, then validate/create each reusable Agent. Deploy the Line last, initially manual for isolation or with enforced scheduled `dry_run=true` as approved. Do not copy this example into schema fields.
 
 Concrete validation and inspection commands (paths/names refer to the manifests/resources produced from the approved, resolved draft; run from the migration work directory):
 
@@ -199,7 +206,7 @@ islo factory line get ricco-vector-health --factory FACTORY_KEY -o json
 
 Use the selected Factory explicitly for **all** scoped operations, including create/validate/deploy (either `--factory FACTORY_KEY` on each command or the installed CLI's explicit Factory selection). Repeat Agent validation/creation/get for every approved Agent and inspect saved Machine versions/readiness; an unknown-Agent validation error is incomplete validation. The CLI's `deploy --dry-run` previews deployment: it does **not** substitute for running the Line with the workload input `dry_run=true`.
 
-Follow factory-lines' unique temporary manual Line procedure for an isolated Agent check with the approved deploy/run/removal effects. After terminal results and ownership confirmation, remove only that temporary Line. Run the approved full Line with representative test inputs:
+Follow islo-create-lines' unique temporary manual Line procedure for an isolated Agent check with the approved deploy/run/removal effects. After terminal results and ownership confirmation, remove only that temporary Line. Run the approved full Line with representative test inputs:
 
 ```bash
 islo factory line run ricco-vector-health --factory FACTORY_KEY --params-file ricco-approved-dry-run-input.json

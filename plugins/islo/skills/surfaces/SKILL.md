@@ -5,7 +5,7 @@ description: Publish knowledge documents, media, live web interfaces, and termin
 
 # Islo run surfaces
 
-Surfaces show knowledge items, live web interfaces, and persistent terminal sessions in the line-run canvas. Read [Surface usage](references/usage.md) for commands, readiness checks, and safety rules. For documents and media, read [Knowledge surfaces](references/knowledge.md) for publishing, Markdown embeds, and self-contained HTML.
+Surfaces show knowledge items, live web interfaces, and persistent terminal sessions in the line-run canvas. Read <a id="usage"></a>[Surface usage](references/usage.md) for commands, readiness checks, and safety rules. For documents and media, read <a id="knowledge"></a>[Knowledge surfaces](references/knowledge.md) for publishing, Markdown embeds, and self-contained HTML.
 
 Ground rules:
 

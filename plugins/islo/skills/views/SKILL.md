@@ -25,8 +25,8 @@ Any authorized chat can target any explicit View. There is no exclusive binding 
 ## Workflow
 
 1. Resolve the target (above). To create, call the create operation from `islo schema view` and keep the returned View UUID as the target for all later work. When creating from a tenant chat, set `chat_id` in the create input JSON to this chat's `line_run_id` from the trusted Event Context.
-2. Build the application on the Machine, then package and publish it. Follow [Authoring and publishing](references/authoring.md).
-3. If the View reads provider data or calls the Islo API, follow [Runtime SDK and capabilities](references/runtime.md).
+2. Build the application on the Machine, then package and publish it. Follow <a id="authoring"></a>[Authoring and publishing](references/authoring.md).
+3. If the View reads provider data or calls the Islo API, follow <a id="runtime"></a>[Runtime SDK and capabilities](references/runtime.md).
 4. Tell the person what was published, with the `/views/VIEW_UUID` link and the new revision.
 
 Unpublished drafts are absent from Views navigation. The first successful publication opens the canvas beside the creating chat.

@@ -81,11 +81,17 @@ plugins/islo/skills/
 ├── integrations/             # Check provider connections and use connected providers
 │   ├── SKILL.md
 │   └── references/           # GitHub, GitLab, Linear, and provider environment variables
-├── factory-lines/            # TASK skill: create and operate factory lines
-│   ├── SKILL.md              # router + iron rules
-│   ├── references/           # create-a-line workflow, machines, question shape,
-│   │                         # manifest anatomy, triggers, run control, harness/model
-│   └── scripts/              # validate_commands.sh, validate_examples.sh
+├── islo-getting-started/     # Find the next step toward a first run
+├── islo-create-lines/        # Design and create Agent-based Lines
+│   ├── SKILL.md
+│   ├── references/           # design, creation, quality, manifest, triggers, Agents
+│   ├── lines-good-examples/
+│   ├── lines-bad-examples/
+│   └── scripts/              # validate_commands.sh, validate_examples.sh (all moved content)
+├── islo-line-runs/           # Find, inspect, and recover runs
+├── islo-machines/            # Machine lifecycle and readiness
+├── islo-chat-cards/          # Drafts, setup, resources, and outcomes
+├── islo-jobs/                # Explicit existing Job maintenance
 ├── line-manager-recovery/    # TASK skill: Line Manager policy for failed stages
 │   └── SKILL.md              # read by the Line Manager on stage failures
 ├── surfaces/                 # TASK skill: publish knowledge and live interfaces
@@ -135,8 +141,8 @@ python3 scripts/validate_surfaces_skill.py
 python3 scripts/test_validate_surfaces_skill.py
 python3 -m unittest discover -s plugins/islo/skills/migrate-devin-automations/tests -p 'test_*.py' -v
 bash scripts/sync_plugin_manifests.sh --check
-bash plugins/islo/skills/factory-lines/scripts/validate_commands.sh
-bash plugins/islo/skills/factory-lines/scripts/validate_examples.sh
+bash plugins/islo/skills/islo-create-lines/scripts/validate_commands.sh
+bash plugins/islo/skills/islo-create-lines/scripts/validate_examples.sh
 ```
 
 The canonical plugin manifest is `plugins/islo/.claude-plugin/plugin.json`; edit it and run `scripts/sync_plugin_manifests.sh` to refresh the per-platform copies.

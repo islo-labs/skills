@@ -7,8 +7,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "plugins/islo/skills/factory-lines/scripts/validate_examples.sh"
-REFERENCES = ROOT / "plugins/islo/skills/factory-lines/references"
+SCRIPT = ROOT / "plugins/islo/skills/islo-create-lines/scripts/validate_examples.sh"
+REFERENCES = ROOT / "plugins/islo/skills/islo-create-lines/references"
 
 
 def run_validator(

@@ -19,7 +19,7 @@ that drive this policy are:
 
 ## Decide by `recovery_attempt`
 
-For questions and answers, follow [questions.md](../factory-lines/references/questions.md).
+For questions and answers, follow [questions.md](../islo-line-runs/references/questions.md).
 An open question alone does not block steer or retry using the person's answer.
 
 - **0: plain retry.** Run `islo factory line-run retry RUN_ID` with no changes.
@@ -51,7 +51,7 @@ ends the run `failed` regardless of the last stage's status; `steer done` is
 for normal completion, not giving up.
 
 When a person must decide, ask as described in
-[questions.md](../factory-lines/references/questions.md), then end the turn.
+[questions.md](../islo-line-runs/references/questions.md), then end the turn.
 
 ```bash
 islo api -X POST "/factories/$ISLO_FACTORY/line-runs/$ISLO_LINE_RUN_ID/questions" --input - <<'EOF'
@@ -145,7 +145,7 @@ one member can fail, so do not assume the last listed stage is the only one.
   as the Manager prompt describes.
 
 Command forms and limits are in
-[run controls](../factory-lines/references/run-control-and-debugging.md#parallel-groups).
+[run controls](../islo-line-runs/references/run-control-and-debugging.md#parallel-groups).
 
 ## Limits
 
