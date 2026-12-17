@@ -88,3 +88,7 @@ Omit `model` to use the injected default (`kimi-k2.7-code`). Claimed session out
 - Deploy Knowledge before internal Jobs that reference it.
 
 For content rules, see [Knowledge for declarative content](agents-and-managers.md#use-knowledge-for-declarative-content). In an existing Job, check out procedures with the fetch-or-clone step from `job-manifest.md` and point a short literal prompt at the file.
+
+## Bedrock models
+
+For a customer's own AWS models, follow [Bedrock models](agents-and-managers.md#bedrock-models): discover the connection region and model IDs through the gateway from the sandbox, then save `model_provider = "bedrock"`. Anthropic IDs use the Claude harness and OpenAI IDs use Codex, with optional `us.`, `eu.`, `apac.`, or `global.` prefixes. Omit effort for both. AWS credentials and real Bedrock tokens never belong in an Agent, Job, Line, or Machine. The region is resolved at dispatch rather than stored in the Agent.

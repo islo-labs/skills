@@ -91,3 +91,28 @@ To add an MCP server to the current Agent chat, post an [MCP setup card](chat-em
 The built-in Manager is the default for Line routing. Only a Prompt Agent can be a custom Manager. Use one when reusable routing behavior or a chosen harness/model is needed. Its Agent has its own Machine; prepare that Machine first. The Agent prompt carries reusable policy. A Line-specific `manager.prompt`, where supported by the installed schema, replaces the reusable prompt for that Line. Do not combine a Manager Agent with legacy `[agent.instructions]`; transition instructions describe individual routing decisions. Check `islo schema factory --short` for the currently supported Manager form.
 
 Two Agent stages in one Line run with the same `sandbox_name` share the Machine-backed filesystem, while retaining separate Agent sessions. Every Agent sharing the sandbox must reference the same Machine. This applies to sequential stages; two parallel group members cannot share a sandbox. The default `<agent>-{{line_run_id}}` also collides when the same Agent occupies two members, so give each its own `sandbox_name`. Choose distinct names for isolation. Do not imply that separate Machines can share one stage workspace or that one session's conversation becomes another's context. Pass semantic outputs explicitly between interactions.
+
+## Bedrock models
+
+Use the tenant's Amazon Bedrock connection when the person asks for their Bedrock models. Only Claude and Codex support `model_provider = "bedrock"`. A connection must already exist; an operator manages it on the Amazon Bedrock integration card. Never put AWS access keys, an STS session, or a real Bedrock token in a Machine, Agent, or manifest.
+
+Discover the connection region from the sandbox with:
+
+```bash
+islo api /bedrock/connection/region
+```
+
+The response contains `region`. The gateway rejects a host in any other region. Sandboxes receive `AWS_BEARER_TOKEN_BEDROCK` as an Islo placeholder, including chat sandboxes; the gateway replaces it with a short-term key. Use the returned region in these URLs:
+
+```bash
+curl --fail-with-body "https://bedrock.<region>.amazonaws.com/inference-profiles?typeEquals=SYSTEM_DEFINED&maxResults=1000" \
+  -H "Authorization: Bearer $AWS_BEARER_TOKEN_BEDROCK"
+curl --fail-with-body "https://bedrock.<region>.amazonaws.com/foundation-models" \
+  -H "Authorization: Bearer $AWS_BEARER_TOKEN_BEDROCK"
+```
+
+Follow `nextToken` on both responses until absent, using `--get --data-urlencode "nextToken=$next_token"` with the same endpoint and headers. Keep active models with text input and output and active inference profiles referencing those models. Use the exact `modelId` or `inferenceProfileId` returned by AWS. Do not invent IDs from a model's display name.
+
+Match the model ID after an optional `us.`, `eu.`, `apac.`, or `global.` prefix: `anthropic.` uses `harness = "claude"`; `openai.` uses `harness = "codex"`. Other vendors are not supported in this preview. Save `model_provider = "bedrock"`, that harness, and the discovered ID. Omit effort for both harnesses. The web API supplies the connection's current region at run dispatch; do not save `aws_region` on an Agent or set Machine-wide Bedrock mode variables.
+
+Continue the usual Agent/Line approval workflow. A failed discovery is an access or setup problem; report it and keep the requested model choice unresolved instead of substituting an Islo model.
