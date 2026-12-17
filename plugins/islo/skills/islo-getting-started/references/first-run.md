@@ -1,7 +1,5 @@
 # Get to a first successful run
 
-Use this path for "how do I use Islo?", "what should I do now?", or questions about verification readiness.
-
 ## Find the user's current step
 
 Inspect the selected Factory with read-only commands before recommending setup. Follow the [login check](../../islo-create-lines/SKILL.md#log-in-before-line-creation) if Line creation is needed. Confirm the intended Factory rather than assuming the chat's inherited default is correct.
@@ -11,40 +9,38 @@ islo factory current --factory <key-or-uuid> --output json
 islo factory machine list --factory <key-or-uuid> --output json
 islo agent list --factory <key-or-uuid> --output json
 islo factory line list --factory <key-or-uuid> --output json
+islo factory line-run list --paged --limit 20 --factory <key-or-uuid> --output json
 islo factory line get <line-name> --factory <key-or-uuid> --output json
-islo factory line-run list --line <line-name> --paged --limit 20 --factory <key-or-uuid> --output json
 islo factory machine get <machine-name> --factory <key-or-uuid> --output json
 ```
 
-Inspect only relevant Lines and Machines. Check provider status with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Treat a failed inventory request as unknown, not evidence that a resource is missing. If run history is paginated, check more pages before claiming a Line has never run.
+Inspect only relevant Lines and Machines. Check provider status with the [integrations skill](../../integrations/SKILL.md#check-connection-status). Treat inventory failures as unknown. Follow [bounded run discovery](../../islo-line-runs/references/line-run-discovery.md) before claiming a Line has never run.
 
-The user's path is:
+Name the observed step and offer to do **one** next action yourself:
 
-1. Connect the providers the workflow needs.
-2. Create a Machine with the repository at `source`, the default level. It only checks out the repositories and skips the build agent. Tell the user Lines can use it as soon as it publishes, and wait for that version.
-3. Create reusable Agents for the work.
-4. Connect the Agents in a Line with an input and a done condition.
-5. Run the Line on one real item, such as an issue or a pull request.
-6. Answer questions and review the result in Runs, including outputs and PRs.
-7. Improve the instructions, tests, or routing based on that result, then run again.
+1. If a Line run is already active, including one started from an onboarding card, report it with its run card and follow its progress. Do not start another run.
+2. If no Machine exists, connect the needed providers and create a Machine at `source`, the default level. Wait for its source version to publish; do not recreate an existing Machine.
+3. With a Machine and no Lines, read the suggested-Line catalog below. Offer one or two that match the user's goal, connected integrations, code hosts and published Machine level. Explain the suggestion's effects and inputs. After the user agrees, following the [approval boundary](../../islo-create-lines/SKILL.md#approval-before-effects), deploy its key on that Machine with the selected repositories when needed.
+4. Only when no suggestion fits, use [create Lines](../../islo-create-lines/SKILL.md) to create reusable Agents and connect them in a custom Line with an input and done condition.
+5. Run the deployed Line on one real item. Read its input definitions and known values: if all required inputs are filled, or all unfilled inputs are optional, run without asking for more input. Otherwise ask for the one missing required item. Name the run's effects and follow the approval boundary; do not repeat an approval already given for those effects.
 
-Name the observed step and offer to do **one** next action yourself. Do not treat deployment as completion of the user's first run.
-
-For example, if a deployed Line has no runs: "Your Line `ship-ticket-ci` is set up but has not run yet. Want me to run it on one ticket? Which one?" A Line with an integration trigger can still run manually. Read its inputs with `islo factory line get <line-name>`, ask for the one real item, and name the effects the run will have, such as opening a PR. After the user confirms, start it:
+For the suggestion path, read the catalog first; deploy only the agreed key. Omit `--repo` when the suggestion does not need repositories; repeat it for multiple selected repositories.
 
 ```bash
+islo factory line suggestions --factory <key-or-uuid> --output json
+islo factory line deploy-suggestion <key> --machine <machine-name> --repo <owner/repo> --factory <key-or-uuid>
 islo factory line run <line-name> --param KEY=VALUE --factory <key-or-uuid>
 ```
 
-Then follow [wait-for-line-runs.md](../../islo-line-runs/references/wait-for-line-runs.md): wait, read its outputs, and report the result and any PR. If the run asks a question, show it and relay the user's answer.
+Run the Line by the name `deploy-suggestion` prints, which can differ from the suggestion key. Pass known input values with `--param`; omit it when no input is needed. Then follow [waiting](../../islo-line-runs/references/wait-for-line-runs.md), read outputs, and report the result and any PR. Relay run questions and the user's answers. Deployment alone does not complete the first run.
 
-Show objects with [chat links](../../islo-chat-cards/SKILL.md), following its runtime context and Factory-key resolution rules.
+Show objects with [chat links](../../islo-chat-cards/SKILL.md), following its runtime context and Factory-key resolution rules. Show an existing active run with its run card, including a run started from onboarding's runs pill.
 
-Hand a step to the user only when you cannot do it: connecting a provider (follow the [chat connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards) in Agent chat, or link `https://app.islo.dev/settings/integrations?connect=PROVIDER` in the user's own agent), entering secret values (use an [environment setup card](../../islo-chat-cards/references/setup-and-connect.md#environment-setup-cards)), or a command blocked where you run. For missing resources, offer a [Line draft card](../../islo-chat-cards/references/drafts.md#line-draft-cards) and create the resources yourself after approval.
+Hand a step to the user only when you cannot do it: [connecting a provider or entering secrets](../../islo-chat-cards/references/setup-and-connect.md) in Agent chat, linking `https://app.islo.dev/settings/integrations?connect=PROVIDER` to connect a provider in the user's own agent, or a command blocked where you run. Create approved resources yourself.
 
 ## What Machine levels let your Lines do
 
-Inspect the Machine's level and latest build with `islo factory machine get <machine-name>` before answering "can my Lines do full verification?" A source checkout alone does not establish test or runtime readiness.
+Inspect the Machine's level and latest build before answering "can my Lines do full verification?" A source checkout alone does not establish test or runtime readiness.
 
 | Machine level | What it prepares for your Lines |
 |---|---|
@@ -52,6 +48,6 @@ Inspect the Machine's level and latest build with `islo factory machine get <mac
 | `build` | Adds the toolchain and build setup so Agents can build and run the repository's tests on the Machine. Build-level Machine verification runs install, build, and the test entrypoints. |
 | `verify` | Adds runtime setup, startup, health checks, and verification targets so Agents can start the app and check it end to end. |
 
-Offer an upgrade only when a Line needs it: `build` to build and run tests, or `verify` to start and check the app end to end. To offer a rebuild or a higher level, post the observed Machine’s [card](../../islo-chat-cards/references/resources.md#supported-views) with the desired `level`, for example `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card&level=verify`, and let the user click Build, Rebuild, or "Build at LEVEL level". Use the Machine’s current level for a rebuild. Do not start the build from the CLI unless the user asks in text. Jobs keep using the published source version until the upgrade publishes. Do not claim that choosing a level proves a particular PR passes. The Line still needs to run the intended checks and report evidence.
+Offer an upgrade only when a Line needs it: `build` for tests, `verify` for end-to-end checks. Post the observed Machine's [card](../../islo-chat-cards/references/resources.md#supported-views) with the desired `level`, such as `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card&level=verify`, and let the user click Build, Rebuild, or "Build at LEVEL level". Use the current level for a rebuild. Do not start a build from the CLI unless asked in text. Published versions remain in use until the upgrade publishes; a chosen level does not prove a PR passes.
 
-For an app already deployed elsewhere, recommend the [remote controller pattern](../../islo-machines/references/remote-verification.md). The Machine runs the test tools against that endpoint. Machine level alone does not grant network access or credentials. Use [machines.md](../../islo-machines/references/machines.md) for Machine operations and exact readiness contracts.
+For an app deployed elsewhere, use the [remote controller pattern](../../islo-machines/references/remote-verification.md). Machine level does not grant network access or credentials. See [Machines](../../islo-machines/references/machines.md) for operations and readiness contracts.
