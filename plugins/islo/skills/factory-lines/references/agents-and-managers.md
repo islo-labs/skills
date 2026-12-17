@@ -1,5 +1,11 @@
 # Agents and Managers
 
+- [Agent examples](#agent-examples)
+- [Pair harnesses and models](#pair-harnesses-and-models)
+- [Knowledge for declarative content](#use-knowledge-for-declarative-content)
+- [Validate and connect Agents](#validate-and-connect-agents)
+- [Bedrock models](#bedrock-models)
+
 An Agent is reusable across Lines. It belongs to one Factory and uses one Machine. Check `islo schema agent` before choosing its type or fields:
 
 | Agent type | Use for | Configuration |
