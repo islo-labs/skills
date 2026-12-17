@@ -151,7 +151,7 @@ The canonical plugin manifest is `plugins/islo/.claude-plugin/plugin.json`; edit
 
 `scripts/skill_structure_baseline.json` records existing violations, including repeated occurrences. New violations fail CI. When fixing a listed violation, remove its matching entry; stale entries also fail CI. Keep the baseline shrinking rather than adding entries for new work.
 
-CI runs the structure checker and unit tests in the `manifests` job. The CLI-backed `skills` job skips fork PRs only; main and same-repository PRs require the `ISLO_API_KEY` repository secret and fail if it is missing.
+CI runs the structure checker and unit tests in the `manifests` job.
 
 ## Release
 

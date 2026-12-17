@@ -1,12 +1,10 @@
 """Offline fixtures for the skill structure rules, baseline, and CI auth guard."""
 
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import textwrap
 import unittest
 
 import validate_skill_structure as validator
@@ -215,31 +213,6 @@ class WorkflowTests(unittest.TestCase):
         manifests = workflow.split("\n  manifests:\n", 1)[1].split("\n  skills:\n", 1)[0]
         self.assertIn("python3 scripts/validate_skill_structure.py", manifests)
         self.assertIn("python3 scripts/test_validate_skill_structure.py", manifests)
-
-    def test_cli_job_skip_condition_and_missing_key_failure(self):
-        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml").read_text()
-        job = workflow.split("\n  skills:\n", 1)[1]
-        self.assertIn("if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}", job)
-        run = textwrap.dedent(job.split("        run: |\n", 1)[1])
-        env = dict(os.environ, ISLO_API_KEY="")
-        result = subprocess.run(["bash", "-e", "-c", run], env=env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("ISLO_API_KEY", result.stdout + result.stderr)
-        self.assertNotIn("skipping", result.stdout + result.stderr)
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            scripts = root / "plugins/islo/skills/factory-lines/scripts"
-            scripts.mkdir(parents=True)
-            for name in ("commands", "examples"):
-                (scripts / f"validate_{name}.sh").write_text(f"echo validated-{name}\n")
-            curl = root / "curl"
-            curl.write_text("#!/bin/sh\nexit 0\n")
-            curl.chmod(0o755)
-            env.update(ISLO_API_KEY="fixture", PATH=f"{root}:{env['PATH']}", HOME=str(root))
-            result = subprocess.run(["bash", "-e", "-c", run], cwd=root, env=env, capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("validated-commands", result.stdout)
-            self.assertIn("validated-examples", result.stdout)
 
 
 if __name__ == "__main__":

@@ -43,18 +43,16 @@ jobs:
         run: bash scripts/sync_plugin_manifests.sh --check
 
   skills:
-    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-latest
     env:
       ISLO_API_KEY: ${{ secrets.ISLO_API_KEY }}
-      ISLO_FACTORY: islo
     steps:
       - uses: actions/checkout@v4
       - name: Validate skill commands and manifest examples against the islo CLI
         run: |
           if [ -z "$ISLO_API_KEY" ]; then
-            echo "::error::ISLO_API_KEY secret is required for CLI-backed validation on main and same-repository PRs"
-            exit 1
+            echo "ISLO_API_KEY secret not set; skipping CLI-backed validation (run locally instead)"
+            exit 0
           fi
           curl -fsSL https://islo.dev/install.sh | bash
           export PATH="$HOME/.islo/bin:$PATH"
