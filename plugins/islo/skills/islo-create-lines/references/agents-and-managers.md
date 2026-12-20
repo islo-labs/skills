@@ -102,7 +102,7 @@ Two Agent stages in one Line run with the same `sandbox_name` share the Machine-
 
 ## Bedrock models
 
-Amazon Bedrock is available only when `islo api /tenants/regions` returns a region with a non-null `bedrock_aws_region`; it then uses that BYOC deployment's own AWS account. If no region has one, tell the user Bedrock is not enabled for their tenant and do not offer `model_provider = "bedrock"`. Only Claude supports `model_provider = "bedrock"` for now. Codex on Bedrock isn't available yet; the web API rejects it, so do not offer or save a Codex Bedrock Agent. Never put AWS access keys, an STS session, or a real Bedrock token in a Machine, Agent, or manifest.
+Amazon Bedrock is available only when `islo api /tenants/regions` returns a region with a non-null `bedrock_aws_region`; it then uses that BYOC deployment's own AWS account. If no region has one, tell the user Bedrock is not enabled for their tenant and do not offer `model_provider = "bedrock"`. If one does, ask whether new Agents should run on Bedrock before defaulting to `islo_inference`: some tenants enable Bedrock to keep every model call in their own AWS account. Only Claude supports `model_provider = "bedrock"` for now. Codex on Bedrock isn't available yet; the web API rejects it, so do not offer or save a Codex Bedrock Agent. Never put AWS access keys, an STS session, or a real Bedrock token in a Machine, Agent, or manifest.
 
 Read the tenant's allowed regions from the sandbox:
 
@@ -117,7 +117,25 @@ curl --fail-with-body "https://bedrock.<bedrock_aws_region>.amazonaws.com/infere
   -H "Authorization: Bearer $AWS_BEARER_TOKEN_BEDROCK"
 ```
 
-Follow `nextToken` until absent, using `--get --data-urlencode "nextToken=$next_token"` with the same endpoint, system-defined filter and headers. Keep active system-defined profiles. Use the exact returned `inferenceProfileId`; do not invent IDs from display names. Foundation-model listing is unavailable with this deployment's permissions.
+Follow `nextToken` until absent, using `--get --data-urlencode "nextToken=$next_token"` with the same endpoint, system-defined filter and headers. Keep active system-defined profiles. Use the exact returned `inferenceProfileId`; do not invent IDs from display names.
+
+The profile list includes models this account can't call, so filter it before offering one. Use the same token and host. A profile's model ID is its ID without the `us.`, `us-gov.`, `eu.`, `apac.`, `jp.`, `au.`, or `global.` prefix.
+
+1. **Lifecycle.** `GET https://bedrock.<bedrock_aws_region>.amazonaws.com/foundation-models?byProvider=anthropic` returns `modelSummaries[]` with `modelId` and `modelLifecycle.status`. Keep a profile only when its model is listed as `ACTIVE`. `LEGACY` models fail on accounts that haven't used them in the last 30 days, and unlisted models are past end of life.
+2. **Access.** `GET https://bedrock.<bedrock_aws_region>.amazonaws.com/foundation-model-availability/<model ID>`, with `:` encoded as `%3A`. Keep the model only when `agreementAvailability.status`, `entitlementAvailability` and `regionAvailability` are `AVAILABLE` and `authorizationStatus` is `AUTHORIZED`.
+
+If either call returns 403, the deployment hasn't re-run setup with these permissions yet. Skip that filter and tell the user the list may include models the account can't use.
+
+3. **Test call.** AWS limits some new models to certain accounts and none of the calls above show it. Before saving an Agent, call the chosen profile once:
+
+```bash
+curl --fail-with-body -X POST \
+  "https://bedrock-runtime.<bedrock_aws_region>.amazonaws.com/model/${profile_id//:/%3A}/invoke" \
+  -H "Authorization: Bearer $AWS_BEARER_TOKEN_BEDROCK" -H "Content-Type: application/json" \
+  -d '{"anthropic_version":"bedrock-2023-05-31","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}'
+```
+
+A 403 saying the model "is not available for this account" means AWS hasn't enabled it for this account; a 404 means a Legacy or retired model. Offer another discovered model or report the limit instead of saving it.
 
 Choose only `anthropic.` IDs, optionally prefixed by `us.`, `us-gov.`, `eu.`, `apac.`, `jp.`, `au.`, or `global.`, with `harness = "claude"`. Preserve the exact discovered profile ID. Discovery can also list `openai.` GPT profiles; do not select them. Codex on Bedrock needs a permission the BYOC deployment can't grant yet. Other vendors are not supported in this preview.
 
