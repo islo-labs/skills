@@ -28,12 +28,11 @@ Name the observed step and offer to do **one** next action yourself:
 6. Build the approved Line with [create Lines](../../islo-create-lines/SKILL.md): create reusable Agents with `islo agent create`, then run `islo factory line validate`, `islo factory line deploy --dry-run` and `islo factory line deploy` in order. Recipes describe what the Line does; author the manifest using the installed schemas and the create-Lines guidance.
 7. Run the deployed Line once on one real item, such as the latest open PR or ticket, and report the result. Read the Line's input definitions and known values: if all required inputs are filled, or all unfilled inputs are optional, run without asking for more input. Otherwise ask for the one missing required item. Name the run's effects and follow the approval boundary; do not repeat an approval already given for those effects.
 
-Read recipes through the API and CLI. Postgres is their only home; do not copy recipe files into a repo. These commands do not need a Factory selection:
+These commands do not need a Factory selection:
 
 ```bash
 islo factory recipe list -o json
 islo factory recipe get <key>
-islo factory recipe get <key> --version <version-number>
 ```
 
 Read the latest recipe for a new Line. Build and deploy in the confirmed Factory, then run the deployed Line by its manifest name:
@@ -43,8 +42,6 @@ islo factory line run <line-name> --param KEY=VALUE --factory <key-or-uuid>
 ```
 
 Pass known input values with `--param`; omit it when no input is needed. Then follow [waiting](../../islo-line-runs/references/wait-for-line-runs.md), read outputs, and report the result and any PR. Relay run questions and the user's answers. Deployment alone does not complete the first run.
-
-Customers' agents follow recipes with the customer's credentials. No Line publishes recipes on its own. Only Islo staff may publish through `islo api /admin/recipes/<key> -X PUT --input recipe.json`, in that staff member's session and after that person approves the change.
 
 Show objects with [chat links](../../islo-chat-cards/SKILL.md), following its runtime context and Factory-key resolution rules. Show an existing active run with its run card, including a run started from onboarding's runs pill.
 
