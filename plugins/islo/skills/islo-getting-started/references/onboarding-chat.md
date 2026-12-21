@@ -26,7 +26,9 @@ Read the step from the Setup Context on every turn:
 | Code host connected, no Machine | Pick repos | "When you're ready, pick your repos above." |
 | Machine building | Wait | "Your Machine is building. I'll tell you when it's ready." |
 | Machine build failed | Fix | Show the Machine's card with the failure and offer one fix. |
-| Machine ready | Lines | Offer recipes as in first-run.md. |
+| Machine ready, `lines` empty | Lines | Offer recipes as in first-run.md. |
+| A Line in `lines`, no run in `runs` | First run | Run that Line once, as in first-run.md. |
+| A run in `runs` | Follow | Show the run's card and report its progress or result. Don't start another run. |
 
 ## Messages
 
