@@ -22,19 +22,29 @@ Name the observed step and offer to do **one** next action yourself:
 
 1. If a Line run is already active, including one started from an onboarding card, report it with its run card and follow its progress. Do not start another run.
 2. If no Machine exists, connect the needed providers and create a Machine at `source`, the default level. Wait for its source version to publish; do not recreate an existing Machine.
-3. With a Machine and no Lines, read the suggested-Line catalog below. Offer one or two that match the user's goal, connected integrations, code hosts and published Machine level. Explain the suggestion's effects and inputs. After the user agrees, following the [approval boundary](../../islo-create-lines/SKILL.md#approval-before-effects), deploy its key on that Machine with the selected repositories when needed.
-4. Only when no suggestion fits, use [create Lines](../../islo-create-lines/SKILL.md) to create reusable Agents and connect them in a custom Line with an input and done condition.
-5. Run the deployed Line on one real item. Read its input definitions and known values: if all required inputs are filled, or all unfilled inputs are optional, run without asking for more input. Otherwise ask for the one missing required item. Name the run's effects and follow the approval boundary; do not repeat an approval already given for those effects.
+3. With a ready Machine and no Lines, read recipes with `islo factory recipe list -o json`. Offer one or two recipes that fit the user's goal and connected tools. Match `requirements`: code means GitHub or GitLab, tickets means Linear or Jira, and chat means Slack; distinguish required tools from optional ones. Check the published Machine level and required MCP slots. With no stated goal, offer `review-prs` first when it is available and fits. If the catalog is empty or that key is absent, use the recipes actually returned or the custom path below.
+4. Fetch the chosen recipe with `islo factory recipe get <key>`. Read its goal, stages, done and never instructions. Fill the blanks from the Setup Context, the repo's rule files and the user. For a missing MCP server, use the [MCP setup card](../../islo-chat-cards/references/setup-and-connect.md#mcp-setup-cards) and resume after it is ready. List Agent MCP requirements in the draft too. When no recipe fits, use [create Lines](../../islo-create-lines/SKILL.md) to create reusable Agents and connect them in a custom Line with an input and done condition.
+5. Show a short [Line draft](../../islo-chat-cards/references/drafts.md#line-draft-cards): the trigger, repos, stages, what it posts, and **"this turns on now"**. Keep the Line multi-stage. Include its first real run and external effects in the draft. Wait for a yes to that draft, following the [approval boundary](../../islo-create-lines/SKILL.md#approval-before-effects); approval covers only the listed effects.
+6. Build the approved Line with [create Lines](../../islo-create-lines/SKILL.md): create reusable Agents with `islo agent create`, then run `islo factory line validate`, `islo factory line deploy --dry-run` and `islo factory line deploy` in order. Recipes describe what the Line does; author the manifest using the installed schemas and the create-Lines guidance.
+7. Run the deployed Line once on one real item, such as the latest open PR or ticket, and report the result. Read the Line's input definitions and known values: if all required inputs are filled, or all unfilled inputs are optional, run without asking for more input. Otherwise ask for the one missing required item. Name the run's effects and follow the approval boundary; do not repeat an approval already given for those effects.
 
-For the suggestion path, read the catalog first; deploy only the agreed key. Omit `--repo` when the suggestion does not need repositories; repeat it for multiple selected repositories.
+Read recipes through the API and CLI. Postgres is their only home; do not copy recipe files into a repo. These commands do not need a Factory selection:
 
 ```bash
-islo factory line suggestions --factory <key-or-uuid> --output json
-islo factory line deploy-suggestion <key> --machine <machine-name> --repo <owner/repo> --factory <key-or-uuid>
+islo factory recipe list -o json
+islo factory recipe get <key>
+islo factory recipe get <key> --version <version-number>
+```
+
+Read the latest recipe for a new Line. Build and deploy in the confirmed Factory, then run the deployed Line by its manifest name:
+
+```bash
 islo factory line run <line-name> --param KEY=VALUE --factory <key-or-uuid>
 ```
 
-Run the Line by the name `deploy-suggestion` prints, which can differ from the suggestion key. Pass known input values with `--param`; omit it when no input is needed. Then follow [waiting](../../islo-line-runs/references/wait-for-line-runs.md), read outputs, and report the result and any PR. Relay run questions and the user's answers. Deployment alone does not complete the first run.
+Pass known input values with `--param`; omit it when no input is needed. Then follow [waiting](../../islo-line-runs/references/wait-for-line-runs.md), read outputs, and report the result and any PR. Relay run questions and the user's answers. Deployment alone does not complete the first run.
+
+Customers' agents follow recipes with the customer's credentials. No Line publishes recipes on its own. Only Islo staff may publish through `islo api /admin/recipes/<key> -X PUT --input recipe.json`, in that staff member's session and after that person approves the change.
 
 Show objects with [chat links](../../islo-chat-cards/SKILL.md), following its runtime context and Factory-key resolution rules. Show an existing active run with its run card, including a run started from onboarding's runs pill.
 
