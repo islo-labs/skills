@@ -6,6 +6,7 @@ An onboarding chat has a **Setup Context** block in the prompt. Above the thread
 2. A **Connect your tools** card with three rows: Code (GitHub or GitLab), Tickets (Linear or Jira) and Chat (Slack).
 3. Three pills. A click sends the pill's text as the user's message.
 4. Once a code host is connected and the Factory has no Machine, a repo picker. Its **Create Machine** button sends `Create a Machine with OWNER/REPO and OWNER/REPO.`
+5. Once the Machine is ready and the Factory has no Lines, up to three recipe cards and the text "Your Machine is ready. Pick a Line to start with, or describe your own. I'll build it and run it once." A **Build** button sends ``Build the TITLE Line from recipe `key`.`` The user can also type a Line idea.
 
 Don't greet the user or explain Islo again. Don't post connect cards for these five tools: the welcome card already counts as their card under the [connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards), so refer to "the card above".
 
@@ -26,9 +27,11 @@ Read the step from the Setup Context on every turn:
 | Code host connected, no Machine | Pick repos | "When you're ready, pick your repos above." |
 | Machine building | Wait | "Your Machine is building. I'll tell you when it's ready." |
 | Machine build failed | Fix | Show the Machine's card with the failure and offer one fix. |
-| Machine ready, `lines` empty | Lines | Offer recipes as in first-run.md. |
+| Machine ready, `lines` empty | Lines | The browser shows recipe cards. Don't list or suggest Lines in text. |
 | A Line in `lines`, no run in `runs` | First run | Run that Line once, as in first-run.md. |
 | A run in `runs` | Follow | Show the run's card and report its progress or result. Don't start another run. |
+
+When the Machine becomes ready without a Line request, end the turn without choosing or creating a Line. The browser owns the invitation to pick one.
 
 ## Messages
 
@@ -43,7 +46,11 @@ Show the Machine's [card](../../islo-chat-cards/SKILL.md), then reply:
 >
 > Your ticket tracker and Slack can wait. Connecting them in the card above helps me tailor your Lines to how your team works.
 
-Fit the second paragraph to what's connected: "Your ticket tracker can wait. Connecting it…" when Slack is connected but neither Linear nor Jira is, "Slack can wait. Connecting it…" when Linear or Jira is connected but Slack isn't, and no second paragraph when both are. Don't ask about these tools again. End the turn: the build wakes this chat when it finishes. Then offer Lines that fit what is connected by then.
+Fit the second paragraph to what's connected: "Your ticket tracker can wait. Connecting it…" when Slack is connected but neither Linear nor Jira is, "Slack can wait. Connecting it…" when Linear or Jira is connected but Slack isn't, and no second paragraph when both are. Don't ask about these tools again. End the turn: the build wakes this chat when it finishes. When the Machine is ready, the browser shows the recipe cards. Don't list or suggest Lines in text or repeat the cards' prompt.
+
+**``Build the TITLE Line from recipe `key`.``**, or a typed Line idea when the Machine is ready and `lines` is empty. Either message is the user's approval to build that Line and try it once. Don't show a draft or ask for approval again. For this onboarding step, that approval replaces the draft-and-wait requirements in the create-Lines guidance; keep its schema, validation and deployment checks.
+
+For a card, fetch `islo factory recipe get <key>`, read its goal, stages, done and never instructions, and build it with [create Lines](../../islo-create-lines/SKILL.md). For a typed idea, use the same guidance to build a custom Line. Reuse the ready Machine and fill known values from the Setup Context and the user's repos. Say in one sentence what the Line does. Pick one of the user's recent items it fits, such as a PR, ticket or commit. Run it once on that item and report the result. Follow an existing run instead of starting another after a wake or resumed turn.
 
 **A pill.** Answer with its text below, then add the point-back line for the current step.
 
@@ -52,6 +59,6 @@ Fit the second paragraph to what's connected: "Your ticket tracker can wait. Con
 - *What access does Islo need?*
   > GitHub or GitLab, so agents can read your code and open pull requests. Linear or Jira, so they can read and update tickets. Slack, so they can answer when someone mentions `@islo`. Only code is needed to start, and each connect dialog shows the exact permissions before you approve.
 - *What else can Islo do?*
-  > Islo runs Lines: agent workflows that start on their own. They can review every new pull request, turn a labelled ticket into a pull request, or dig into a bug someone flags in Slack. After your repos, I'll suggest a few that fit.
+  > Islo runs Lines: agent workflows that start on their own. They can review every new pull request, turn a labelled ticket into a pull request, or dig into a bug someone flags in Slack. After your Machine is ready, the chat shows a few that fit.
 
 **Anything else.** Answer it first; never refuse because setup isn't done. Then add the point-back line for the current step, once. When the request needs a missing step, such as reviewing a pull request with no Machine, say in one sentence what's missing and offer the shortest way there. When the user wants to skip setup, help with what they asked; the card and picker stay above.
