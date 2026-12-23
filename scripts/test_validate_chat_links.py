@@ -21,6 +21,8 @@ class ChatLinkTests(unittest.TestCase):
             '/factories/acme/runs/lines/run-id?view=inbox',
             '/factories/acme/runs/lines/run-id?view=card',
             '/factories/acme/machines/worker?view=card',
+            '/factories/acme/machines?view=repos',
+            '/factories/acme/recipes?view=cards',
             '/factories/acme/jobs/daily?view=card',
             '/factories/acme/lines/triage?view=card',
             '/factories/acme/lines?view=table',
@@ -45,6 +47,10 @@ class ChatLinkTests(unittest.TestCase):
             '/sandboxes/worker?view=cards',
             '/settings/gateway/ID?view=table',
             '/factories/acme/agents/triage/extra?view=card',
+            '/factories/acme/machines?view=card',
+            '/factories/acme/machines/worker?view=repos',
+            '/factories/acme/recipes?view=card',
+            '/factories/acme/recipes/review?view=cards',
             'https://app.islo.dev/factories/acme/lines?view=card',
         ):
             with self.subTest(url=url):

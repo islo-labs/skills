@@ -38,6 +38,8 @@ CARDS = (
     Card("Gateway profile", r"/settings/gateway/[^/]+", ("card",)),
     Card("Environment", r"/settings/environments/[^/]+", ("card",)),
     Card("Machine", r"/factories/[^/]+/machines/[^/]+", ("card",)),
+    Card("Repo picker", r"/factories/[^/]+/machines", ("repos",)),
+    Card("Line recipes", r"/factories/[^/]+/recipes", ("cards",)),
     Card("Job", r"/factories/[^/]+/jobs/[^/]+", ("card",)),
     Card("Line run", r"/factories/[^/]+/runs/lines/[^/]+", ("inbox", "card", "question")),
     Card("Run list", r"/factories/[^/]+/runs(?:/lines)?", ("inbox", "table")),

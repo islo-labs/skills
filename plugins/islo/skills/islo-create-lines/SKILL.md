@@ -9,13 +9,15 @@ A Factory contains Machines, reusable Agents, and Lines. Machines supply the wor
 
 ## Workflow
 
-For a new Factory or a substantial change, read [factory-design.md](references/factory-design.md), resolve real choices from read-only inventory, then present one complete [Line draft](../islo-chat-cards/references/drafts.md#line-draft-cards). After approval, follow [create-a-line.md](references/create-a-line.md) in dependency order. Use the CLI to do the work; hand off only browser connections, secret entry, and commands blocked where you run. See [runtime context](../platform/SKILL.md#where-you-are-running).
+For ``Build the TITLE Line from recipe `key`.``, run `islo factory recipe get <key>` first and build from its goal, stages, done and never instructions. In an onboarding chat (the prompt has a Setup Context block), follow [onboarding-chat.md](../islo-getting-started/references/onboarding-chat.md): there the Build click is the approval, so skip the draft.
+
+For a new Factory or a substantial change, read [factory-design.md](references/factory-design.md), resolve real choices from read-only inventory, then present one complete [Line draft](../islo-chat-cards/references/drafts.md#line-draft-cards) unless onboarding already approved it. After approval, follow [create-a-line.md](references/create-a-line.md) in dependency order. Use the CLI to do the work; hand off only browser connections, secret entry, and commands blocked where you run. See [runtime context](../platform/SKILL.md#where-you-are-running).
 
 Before drafting or changing a Line, read the [quality checklist](references/line-best-practices.md) and bundled [good examples](lines-good-examples/README.md) and [bad examples](lines-bad-examples/README.md).
 
 ## Approval before effects
 
-Read-only inventory and local drafts need no approval. Before any create, update, deploy, provider event, or external write, present the complete blueprint and effects checklist and wait for the user to reply "approve" or click the draft's "Approve and create" button. The button sends `I approve draft N of Line LINE (TITLE).`; approval covers exactly that revision and its listed effects. Resolve unanswered choices before approval. Obtain approval for a revised draft before adding an effect. Provider connections grant no write permission. Apply this boundary to test runs, temporary resource deployment/removal, and accidental run effects of live negative-trigger tests too.
+Read-only inventory and local drafts need no approval. Except in onboarding (above), before any create, update, deploy, provider event, or external write, present the complete blueprint and effects checklist and wait for the user to reply "approve" or click the draft's "Approve and create" button. The button sends `I approve draft N of Line LINE (TITLE).`; approval covers exactly that revision and its listed effects. Resolve unanswered choices before approval. Obtain approval for a revised draft before adding an effect. Provider connections grant no write permission. Apply this boundary to test runs, temporary resource deployment/removal, and accidental run effects of live negative-trigger tests too.
 
 After approval, follow the [connection gate](../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards). Keep connect cards out of design/question turns; list required provider IDs in the draft's Needs instead.
 
