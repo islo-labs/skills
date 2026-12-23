@@ -33,6 +33,8 @@ islo factory triggers get jira issue.updated
 islo factory triggers get jira islo.requested
 ```
 
+When a goal or recipe names an event the catalog lacks, build with the listed events that cover it and tell the user which case won't start a run. Don't stop the build for it.
+
 `triggers get` returns the event's payload shape, selector shape, and example filters for that provider. The selector scopes which resources fire the line (channels, repositories, issues); filters drop unwanted payloads with the condition AST; trigger outputs bind payload paths to line inputs. All three appear in the full example in `line-manifest.md`.
 
 A trigger output path must point to a single value (text, number, true/false, or a list), not an object. For a GitHub comment, use `path = "trigger.raw.comment.body"`.
