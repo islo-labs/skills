@@ -35,6 +35,8 @@ islo factory triggers get jira islo.requested
 
 `triggers get` returns the event's payload shape, selector shape, and example filters for that provider. The selector scopes which resources fire the line (channels, repositories, issues); filters drop unwanted payloads with the condition AST; trigger outputs bind payload paths to line inputs. All three appear in the full example in `line-manifest.md`.
 
+A trigger output path must point to a single value (text, number, true/false, or a list), not an object. For a GitHub comment, use `path = "trigger.raw.comment.body"`.
+
 After `triggers get`, ask the user which resource to scope to. Do not copy team, project, channel, repository, or `scope = "all"` from a nearby line.
 
 | Provider | Ask |
@@ -194,6 +196,8 @@ Two different products:
 Incoming webhooks are covered in the platform skill. For anything multi-stage, use a line trigger.
 
 ## Verifying a trigger end to end
+
+When a trigger does not start a run, run `islo factory trigger-events list` to check event delivery errors.
 
 After the blueprint and expected effects are approved, deploy and fire one approved positive event and watch it arrive:
 
