@@ -8,7 +8,7 @@ The repo picker's **Create Machine** button sends `Create a Machine with OWNER/R
 
 ## First turn
 
-When `wake_events` includes `onboarding_started`, there is no user message. Write one short sentence for the current step and post that step's card. The greeting already explains Islo. For example, with no code host connected:
+When `wake_events` includes `onboarding_started`, there is no user message. Write one short sentence for the current step and post that step's card. The greeting already explains Islo. Send no progress note first, such as "I'll check the onboarding guide": the sentence and the card are the whole reply. In any turn, a progress note says what you do for the user, never which guide or skill you read. For example, with no code host connected:
 
 Connect your code to start; tickets and chat are optional.
 
