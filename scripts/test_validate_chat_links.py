@@ -23,6 +23,7 @@ class ChatLinkTests(unittest.TestCase):
             '/factories/acme/machines/worker?view=card',
             '/factories/acme/machines?view=repos',
             '/factories/acme/recipes?view=cards',
+            '/integrations?view=tools',
             '/factories/acme/jobs/daily?view=card',
             '/factories/acme/lines/triage?view=card',
             '/factories/acme/lines?view=table',

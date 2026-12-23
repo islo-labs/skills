@@ -15,6 +15,7 @@
 | Run list | `/factories/FACTORY_KEY/runs?view=inbox` | Run rows; `view=table` also works |
 | Line | `/factories/FACTORY_KEY/lines/LINE_NAME?view=card` | Line details, next run or Manual, and Run it now |
 | Machine | `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card` (optional `&level=source`, `&level=build`, or `&level=verify`) | Version, level, and build status, with Build, Rebuild, or "Build at LEVEL level". A build waiting for input shows Needs an answer; answer in the chat’s Questions pill. Plain link when Machines are disabled |
+| Tools | `/integrations?view=tools` | Onboarding chats only. One card with Code (GitHub or GitLab, required), Tickets (Linear or Jira) and Chat (Slack), each with Connect; it shows what's connected live |
 | Repo picker | `/factories/FACTORY_KEY/machines?view=repos` | Onboarding chats only. Connected code-host repositories to select, with Create Machine sending `Create a Machine with OWNER/REPO and OWNER/REPO.` |
 | Line recipes | `/factories/FACTORY_KEY/recipes?view=cards` | Onboarding chats only. Recipe cards with Build sending ``Build the TITLE Line from recipe `key`.`` |
 | Environment | `/settings/environments/ENVIRONMENT_ID?view=card` | Variable and secret counts and default status |

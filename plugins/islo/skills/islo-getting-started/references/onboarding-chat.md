@@ -10,11 +10,9 @@ The repo picker's **Create Machine** button sends `Create a Machine with OWNER/R
 
 When `wake_events` includes `onboarding_started`, there is no user message. Write one short sentence for the current step and post that step's card. The greeting already explains Islo. For example, with no code host connected:
 
-Connect GitHub or GitLab to start with your repos.
+Connect your code to start; tickets and chat are optional.
 
-[GitHub](/integrations?connect=github&view=connect)
-
-[GitLab](/integrations?connect=gitlab&view=connect)
+[Connect your tools](/integrations?view=tools)
 
 ## Setup Context
 
@@ -28,7 +26,7 @@ Read the step from the Setup Context on every turn:
 
 | Setup Context | Step | What to post |
 |---|---|---|
-| No code host connected | Connect code | The GitHub and GitLab connect cards, following the one-card-per-provider rule below. |
+| No code host connected | Connect code | [Connect your tools](/integrations?view=tools). |
 | Code host `pending` | Owner approval | One sentence saying an organization owner needs to approve the connection. |
 | Code host connected, no Machine | Pick repos | [Pick repos](/factories/FACTORY_KEY/machines?view=repos). |
 | Machine building | Wait | The Machine's card, with "Your Machine is building. I'll tell you when it's ready." |
@@ -37,7 +35,7 @@ Read the step from the Setup Context on every turn:
 | A Line in `lines`, no run in `runs` | First run | Run that Line once, as in first-run.md. |
 | A run in `runs` | Follow | Show the run's card and report its progress or result. Don't start another run. |
 
-Post the repo picker or recipes card again when the user asks for it or returns to that step. Otherwise, post the step's card, or point to the one you already posted. Connect cards follow the [connection gate](../../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards): at most one card per provider per conversation, including retries. Only actual assistant-posted cards count toward that history; the browser greeting does not. Don't post cards for providers already connected.
+Post the tools, repo picker or recipes card again when the user asks for it or returns to that step. Otherwise, post the step's card, or point to the one you already posted. The tools card shows every onboarding tool and updates live, so use it instead of single-provider connect cards for GitHub, GitLab, Linear, Jira and Slack.
 
 When the Machine becomes ready without a Line request, post one invitation sentence and the recipes card, then end the turn without choosing or creating a Line.
 
@@ -54,7 +52,7 @@ Show the Machine's [card](../../islo-chat-cards/SKILL.md), then reply:
 >
 > Your ticket tracker and Slack can wait. Connecting them helps me tailor your Lines to how your team works.
 
-Fit the second paragraph to what's connected: "Your ticket tracker can wait. Connecting it…" when Slack is connected but neither Linear nor Jira is, "Slack can wait. Connecting it…" when Linear or Jira is connected but Slack isn't, and no second paragraph when both are. Post the step's card, or point to the one you already posted. Don't ask about these tools again. End the turn: the build wakes this chat when it finishes. When the Machine is ready, post one invitation sentence and the recipes card. Don't list or suggest Lines in text.
+Fit the second paragraph to what's connected: "Your ticket tracker can wait. Connecting it…" when Slack is connected but neither Linear nor Jira is, "Slack can wait. Connecting it…" when Linear or Jira is connected but Slack isn't, and no second paragraph when both are. Point to the tools card you already posted. Don't ask about these tools again. End the turn: the build wakes this chat when it finishes. When the Machine is ready, post one invitation sentence and the recipes card. Don't list or suggest Lines in text.
 
 **``Build the TITLE Line from recipe `key`.``**, or a typed Line idea when the Machine is ready and `lines` is empty. Either message is the user's approval to build that Line and try it once. Don't show a draft or ask for approval again. For this onboarding step, that approval replaces the draft-and-wait requirements in the create-Lines guidance; keep its schema, validation and deployment checks.
 
