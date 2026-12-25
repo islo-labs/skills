@@ -22,8 +22,8 @@ Name the observed step and offer to do **one** next action yourself:
 
 1. If a Line run is already active, including one started from an onboarding card, report it with its run card and follow its progress. Do not start another run.
 2. If no Machine exists, connect the needed providers and create a Machine at `source`, the default level. Wait for its source version to publish; do not recreate an existing Machine.
-3. With a ready Machine and no Lines in an onboarding chat, post one invitation sentence and [Line recipes](/factories/FACTORY_KEY/recipes?view=cards). Don't list or suggest Lines in text. A card message or a typed Line idea is approval to build that Line and try it once; don't show a draft or ask again. Outside onboarding, read recipes with `islo factory recipe list -o json` and offer one or two that fit the user's goal and connected tools. Match required tools, MCP slots, webhooks and the published Machine level; optional tools are not prerequisites.
-4. Fetch a chosen recipe with `islo factory recipe get <key>`. Read its goal, stages, done and never instructions. Fill the blanks from the Setup Context, the repo's rule files and the user. For a typed idea, use [create Lines](../../islo-create-lines/SKILL.md) to create reusable Agents and connect them in a custom Line with an input and done condition.
+3. With a ready Machine and no Lines in an onboarding chat, post one invitation sentence and [Line recipes](/factories/FACTORY_KEY/recipes?view=cards). Don't list or suggest Lines in text. A card message or a typed Line idea is approval to build that Line and try it once; don't show a draft or ask again. Outside onboarding, read recipes with `islo factory line-recipe list -o json` and offer one or two that fit the user's goal and connected tools. Match required tools, MCP slots, webhooks and the published Machine level; optional tools are not prerequisites.
+4. Fetch a chosen recipe with `islo factory line-recipe get <key>`. Read its goal, stages, done and never instructions. Fill the blanks from the Setup Context, the repo's rule files and the user. For a typed idea, use [create Lines](../../islo-create-lines/SKILL.md) to create reusable Agents and connect them in a custom Line with an input and done condition.
 5. In onboarding, the card request or typed idea replaces the draft-and-wait step in the create-Lines guidance. Outside onboarding, follow its [approval boundary](../../islo-create-lines/SKILL.md#approval-before-effects) before creating resources or running a Line.
 6. Build with [create Lines](../../islo-create-lines/SKILL.md): create reusable Agents with `islo agent create`, then run `islo factory line validate`, `islo factory line deploy --dry-run` and `islo factory line deploy` in order. Recipes describe what the Line does; author the manifest using the installed schemas and the create-Lines guidance.
 7. Say in one sentence what the Line does. Pick one of the user's recent items it fits, such as a PR, ticket or commit. Run it once on that item and report the result.
@@ -31,8 +31,8 @@ Name the observed step and offer to do **one** next action yourself:
 These commands do not need a Factory selection:
 
 ```bash
-islo factory recipe list -o json
-islo factory recipe get <key>
+islo factory line-recipe list -o json
+islo factory line-recipe get <key>
 ```
 
 Read the latest recipe for a new Line. Build and deploy in the confirmed Factory, then run the deployed Line by its manifest name:

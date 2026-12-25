@@ -9,7 +9,7 @@ A Factory contains Machines, reusable Agents, and Lines. Machines supply the wor
 
 ## Workflow
 
-For ``Build the TITLE Line from recipe `key`.``, run `islo factory recipe get <key>` first and build from its goal, stages, done and never instructions. In an onboarding chat (the prompt has a Setup Context block), follow [onboarding-chat.md](../islo-getting-started/references/onboarding-chat.md): there the Build click is the approval, so skip the draft.
+For ``Build the TITLE Line from recipe `key`.``, run `islo factory line-recipe get <key>` first and build from its goal, stages, done and never instructions. In an onboarding chat (the prompt has a Setup Context block), follow [onboarding-chat.md](../islo-getting-started/references/onboarding-chat.md): there the Build click is the approval, so skip the draft.
 
 For a new Factory or a substantial change, read [factory-design.md](references/factory-design.md), resolve real choices from read-only inventory, then present one complete [Line draft](../islo-chat-cards/references/drafts.md#line-draft-cards) unless onboarding already approved it. After approval, follow [create-a-line.md](references/create-a-line.md) in dependency order. Use the CLI to do the work; hand off only browser connections, secret entry, and commands blocked where you run. See [runtime context](../platform/SKILL.md#where-you-are-running).
 
