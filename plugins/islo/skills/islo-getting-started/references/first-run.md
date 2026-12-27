@@ -1,5 +1,7 @@
 # Get to a first successful run
 
+A `line_recipe_requested` wake event is a recipe page Build request without a user message. Fetch its `recipe_key` with `islo factory line-recipe get <recipe_key>` and enter the [recipe flow](../../islo-create-lines/SKILL.md#workflow). When it arrives with `onboarding_started`, skip the separate setup sentence: name the Line in one short sentence and post its first needed question or card. Its requirements drive connections and Machine setup. In onboarding the click approves building and one trial run, so skip the draft; outside onboarding keep the existing approval boundary. Continue to accept legacy in-chat Build text.
+
 ## Find the user's current step
 
 Reuse an existing Machine; never recreate it because the conversation or sandbox restarted. Follow any already-started run, including a completed or failed run; never restart it as part of resuming onboarding. Report its status and result or next step.

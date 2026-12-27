@@ -8,7 +8,9 @@ The repo picker's **Create Machine** button sends `Create a Machine with OWNER/R
 
 ## First turn
 
-When `wake_events` includes `onboarding_started`, there is no user message. Write one short sentence for the current step and post that step's card. The greeting already explains Islo. Send no progress note first, such as "I'll check the onboarding guide": the sentence and the card are the whole reply. In any turn, a progress note says what you do for the user, never which guide or skill you read. For example, with no code host connected:
+When `wake_events` includes `line_recipe_requested`, there is no user message: the recipe page's Build click is the request and, in onboarding, approval to build that Line and try it once. Read the recipe using its `recipe_key` and follow [create Lines](../../islo-create-lines/SKILL.md#workflow). Reply with one short sentence naming the Line, then its first needed question or card. If `onboarding_started` arrives with it, skip the separate setup sentence and go straight to the recipe flow; the recipe's needs drive the connect cards. Do not send a second Build message or ask the user to select the recipe again.
+
+When `wake_events` includes only `onboarding_started`, there is no user message. Write one short sentence for the current step and post that step's card. The greeting already explains Islo. Send no progress note first, such as "I'll check the onboarding guide": the sentence and the card are the whole reply. In any turn, a progress note says what you do for the user, never which guide or skill you read. For example, with no code host connected:
 
 Connect your code to start; tickets and chat are optional.
 
