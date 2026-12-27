@@ -41,7 +41,7 @@ When the Machine becomes ready without a Line request, post one invitation sente
 
 ## Recipe needs
 
-When a recipe request arrives, follow [Recipe needs in first-run.md](first-run.md#recipe-needs) for requirements, setup, Machine levels, building the requested recipe and offering version upgrades.
+When a recipe request arrives, follow [recipe needs](../../islo-create-lines/SKILL.md#recipe-needs) for requirements, setup, Machine levels, building the requested recipe and offering version upgrades.
 
 ## Messages
 
