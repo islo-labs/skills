@@ -31,7 +31,7 @@ Read the step from the Setup Context on every turn:
 | Code host connected, no Machine | Pick repos | [Pick repos](/factories/FACTORY_KEY/machines?view=repos). |
 | Machine building | Wait | The Machine's card, with "Your Machine is building. I'll tell you when it's ready." |
 | Machine build failed | Fix | Show the Machine's card with the failure and offer one fix. |
-| Machine ready, `lines` empty | Lines | One sentence inviting the user to pick a Line or describe their own, then [Line recipes](/factories/FACTORY_KEY/recipes?view=cards). Don't list or suggest Lines in text. |
+| Machine ready, `lines` empty, no requested recipe | Lines | One sentence inviting the user to pick a Line or describe their own, then [Line recipes](/factories/FACTORY_KEY/recipes?view=cards). Don't list or suggest Lines in text. |
 | A Line in `lines`, no run in `runs` | First run | Run that Line once, as in first-run.md. |
 | A run in `runs` | Follow | Show the run's card and report its progress or result. Don't start another run. |
 
@@ -39,10 +39,15 @@ Post the tools, repo picker or recipes card again when the user asks for it or r
 
 When the Machine becomes ready without a Line request, post one invitation sentence and the recipes card, then end the turn without choosing or creating a Line.
 
+## Recipe needs
+
+When a recipe request arrives, follow [recipe needs](../../islo-create-lines/SKILL.md#recipe-needs) for requirements, setup, Machine levels, building the requested recipe and offering version upgrades.
+
 ## Messages
 
 **`Create a Machine with …`**, or the user naming repos in their own words. The message is the user's approval for this Machine; don't ask again. If the Factory already has a Machine, show its card instead of creating another. Otherwise create one Machine with exactly those repos, following the [Machines skill](../../islo-machines/SKILL.md):
 
+- Use the requested recipe's required Machine level; default to `source` only when no recipe is requested.
 - Name it `factory_key`. If that name is taken, add `-2`, `-3` and so on.
 - Use `https://github.com/OWNER/REPO` for each repo, or `https://gitlab.com/PATH` when GitLab is the connected host.
 
@@ -52,11 +57,11 @@ Show the Machine's [card](../../islo-chat-cards/SKILL.md), then reply:
 >
 > Your ticket tracker and Slack can wait. Connecting them helps me tailor your Lines to how your team works.
 
-Fit the second paragraph to what's connected: "Your ticket tracker can wait. Connecting it…" when Slack is connected but neither Linear nor Jira is, "Slack can wait. Connecting it…" when Linear or Jira is connected but Slack isn't, and no second paragraph when both are. Point to the tools card you already posted. Don't ask about these tools again. End the turn: the build wakes this chat when it finishes. When the Machine is ready, post one invitation sentence and the recipes card. Don't list or suggest Lines in text.
+Only describe tools as optional when the requested recipe does not require them. Fit the second paragraph to what's connected: "Your ticket tracker can wait. Connecting it…" when Slack is connected but neither Linear nor Jira is, "Slack can wait. Connecting it…" when Linear or Jira is connected but Slack isn't, and no second paragraph when both are. Point to the tools card you already posted. Don't ask about these tools again. End the turn: the build wakes this chat when it finishes. When the Machine is ready, build a pending recipe request immediately; otherwise post one invitation sentence and the recipes card. Don't list or suggest Lines in text.
 
-**``Build the TITLE Line from recipe `key`.``**, or a typed Line idea when the Machine is ready and `lines` is empty. Either message is the user's approval to build that Line and try it once. Don't show a draft or ask for approval again. For this onboarding step, that approval replaces the draft-and-wait requirements in the create-Lines guidance; keep its schema, validation and deployment checks.
+**``Build the TITLE Line from recipe `key`.``**, at any setup step, or a typed Line idea when the Machine is ready and `lines` is empty. Either message is the user's approval to build that Line and try it once. Don't show a draft or ask for approval again. For this onboarding step, that approval replaces the draft-and-wait requirements in the create-Lines guidance; keep its schema, validation and deployment checks.
 
-For a card, fetch `islo factory recipe get <key>`, read its goal, stages, done and never instructions, and build it with [create Lines](../../islo-create-lines/SKILL.md). For a typed idea, use the same guidance to build a custom Line. Reuse the ready Machine and fill known values from the Setup Context and the user's repos. If the recipe's "When it runs" offers more than one option, ask which one in one short question that lists the options, then end the turn; the answer is the approval. Ask nothing else. Say in one sentence what the Line does. Pick one of the user's recent items it fits, such as a PR, ticket or commit. Run it once on that item and report the result. With no recent item, deploy the Line anyway and say what will start its first run. Follow an existing run instead of starting another after a wake or resumed turn.
+For a recipe request, follow Recipe needs above first, then build it with [create Lines](../../islo-create-lines/SKILL.md). For a typed idea, use the same guidance to build a custom Line. Reuse the ready Machine and fill known values from the Setup Context and the user's repos. If the recipe's "When it runs" offers more than one option, ask which one in one short question that lists the options, then end the turn; the answer is the approval. Ask nothing else. Say in one sentence what the Line does. Pick one of the user's recent items it fits, such as a PR, ticket or commit. Run it once on that item and report the result. With no recent item, deploy the Line anyway and say what will start its first run. Follow an existing run instead of starting another after a wake or resumed turn.
 
 **A pill.** Answer with its text below, then post the current step's card, or point to the one you already posted.
 

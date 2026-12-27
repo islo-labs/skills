@@ -9,11 +9,23 @@ A Factory contains Machines, reusable Agents, and Lines. Machines supply the wor
 
 ## Workflow
 
-For ``Build the TITLE Line from recipe `key`.``, run `islo factory recipe get <key>` first and build from its goal, stages, done and never instructions. In an onboarding chat (the prompt has a Setup Context block), follow [onboarding-chat.md](../islo-getting-started/references/onboarding-chat.md): there the Build click is the approval, so skip the draft.
+For ``Build the TITLE Line from recipe `key`.``, run `islo factory line-recipe get <key>` first, check its [recipe needs](#recipe-needs), and build from its goal, stages, done and never instructions. In an onboarding chat (the prompt has a Setup Context block), follow [onboarding-chat.md](../islo-getting-started/references/onboarding-chat.md): there the Build click is the approval, so skip the draft.
 
 For a new Factory or a substantial change, read [factory-design.md](references/factory-design.md), resolve real choices from read-only inventory, then present one complete [Line draft](../islo-chat-cards/references/drafts.md#line-draft-cards) unless onboarding already approved it. After approval, follow [create-a-line.md](references/create-a-line.md) in dependency order. Use the CLI to do the work; hand off only browser connections, secret entry, and commands blocked where you run. See [runtime context](../platform/SKILL.md#where-you-are-running).
 
 Before drafting or changing a Line, read the [quality checklist](references/line-best-practices.md) and bundled [good examples](lines-good-examples/README.md) and [bad examples](lines-bad-examples/README.md).
+
+## Recipe needs
+
+Read the recipe's `requirements` along with its instructions. Remember the requested recipe while setup continues; in onboarding, the request is approval to build it and try it once.
+
+Before setup is done, explain the order in one sentence, for example: "First we'll connect your code and set up a Machine, then I'll build Review PRs." Continue through the setup cards. As soon as the required setup and Machine are ready, build the requested recipe without posting the recipes card or asking the user to select it again.
+
+- **Required tools:** Treat every required tool as a setup step for this request, even when onboarding normally makes it optional. At the tools step, explain that this Line needs it and wait until the live tools card shows it connected (not pending or needing reconnect). Optional tools stay optional. Outside onboarding, post the provider's connect card, such as `/integrations?connect=linear&view=connect`. For required MCP servers, post the MCP setup card from [setup and connect](../islo-chat-cards/references/setup-and-connect.md) and wait for a live connection.
+- **Machine level:** Create a new Machine directly at the recipe's required `machine` level, including `build` or `verify`, rather than creating at `source` then upgrading. Explain that this takes longer and may ask questions. For an existing lower-level Machine, post its card with `&level=<level>` and let the user click "Build at LEVEL level"; do not start the upgrade yourself. Deploy the Line anyway and explain that its runs need the upgrade.
+- **Recipes with versions:** For recipes published at `source` with additional stages on a higher Machine, such as Ship a ticket and Docs sync, build the version that fits the current Machine. After its first run, offer an upgrade once in one sentence, explaining what the additional stages add.
+
+Explain each gap in one sentence. Ask about nothing else.
 
 ## Approval before effects
 
