@@ -21,12 +21,6 @@ Read-only inventory and local drafts need no approval. Except in onboarding (abo
 
 After approval, follow the [connection gate](../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards). Keep connect cards out of design/question turns; list required provider IDs in the draft's Needs instead.
 
-## Line best practices
-
-When a run finishes, Islo posts the last stage's `summary` output, or its final message if it has none. Write it for people: the result, with a link to what was delivered, or why nothing was.
-
-Don't make stage Agents post results to the origin thread themselves; Islo replies there. Posts that are part of the work (for example, asking a third person for approval) are fine.
-
 ## Agent-only Lines
 
 Choose a Script Agent for deterministic commands, a Decision Agent for typed choice or score questions, and a Prompt Agent for open-ended judgment or tool use. Build new Lines from Agent stages only. Leave existing Job stages in place when changing a Line and add no new ones. Load [Job maintenance](../islo-jobs/SKILL.md) only when explicitly asked to maintain an existing Job or `job.toml`.
