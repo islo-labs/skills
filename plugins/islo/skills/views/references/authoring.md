@@ -17,6 +17,8 @@ Reference a local asset as `islo-asset:NAME` in markup and CSS. Do not use exter
 
 Application code and styles are separate bundle fields from the markup. The markup alone is sanitized, so scripts and styles must come from `app.js` and `style.css`.
 
+The frame can be as narrow as 360px: on a phone, or beside the chat. Size the layout to the frame, not the screen. Use fluid widths (`minmax(0, 1fr)`, `%`, `flex-wrap`) instead of fixed-width columns, stack columns into one below about 640px with a media query, and let wide tables scroll inside their own container. Check the View at 360px before publishing.
+
 ## Package source
 
 Include the editable source, dependency manifest and lockfile, toolchain version, build configuration/instructions and required local assets. Use an explicit allowlist of reviewed files from the project root. For a React project, adapt this example to the files the build actually needs:
