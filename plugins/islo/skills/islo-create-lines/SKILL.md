@@ -9,7 +9,11 @@ A Factory contains Machines, reusable Agents, and Lines. Machines supply the wor
 
 ## Workflow
 
-For ``Build the TITLE Line from recipe `key`.``, run `islo factory line-recipe get <key>` first, check its [recipe needs](#recipe-needs), and build from its goal, stages, done and never instructions. In an onboarding chat (the prompt has a Setup Context block), follow [onboarding-chat.md](../islo-getting-started/references/onboarding-chat.md): there the Build click is the approval, so skip the draft.
+When `wake_events` includes `line_recipe_requested`, there is no user message: the recipe page's Build click is the request. Run `islo factory line-recipe get <recipe_key>` using that event's `recipe_key`, then reply with one short sentence naming the Line, followed by the first question or card its needs require. Check its [recipe needs](#recipe-needs) and use the returned goal, stages, done and never instructions. In onboarding (the prompt has a Setup Context block), the click approves building this Line and trying it once, so skip the draft. Outside onboarding, keep the [approval boundary](#approval-before-effects) before creating resources or running a Line.
+
+When both `onboarding_started` and `line_recipe_requested` arrive in one turn, skip the separate setup sentence and enter this recipe flow directly; its requirements determine the setup and connect cards. Remember the recipe through setup.
+
+Keep handling the in-chat recipe card's legacy text. For ``Build the TITLE Line from recipe `key`.``, run `islo factory line-recipe get <key>` first, check its [recipe needs](#recipe-needs), and build from its goal, stages, done and never instructions. In an onboarding chat (the prompt has a Setup Context block), follow [onboarding-chat.md](../islo-getting-started/references/onboarding-chat.md): there the Build click is the approval, so skip the draft.
 
 For a new Factory or a substantial change, read [factory-design.md](references/factory-design.md), resolve real choices from read-only inventory, then present one complete [Line draft](../islo-chat-cards/references/drafts.md#line-draft-cards) unless onboarding already approved it. After approval, follow [create-a-line.md](references/create-a-line.md) in dependency order. Use the CLI to do the work; hand off only browser connections, secret entry, and commands blocked where you run. See [runtime context](../platform/SKILL.md#where-you-are-running).
 

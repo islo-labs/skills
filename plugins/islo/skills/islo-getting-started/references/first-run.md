@@ -1,5 +1,7 @@
 # Get to a first successful run
 
+For a `line_recipe_requested` wake event, follow the [recipe flow](../../islo-create-lines/SKILL.md#workflow).
+
 ## Find the user's current step
 
 Reuse an existing Machine; never recreate it because the conversation or sandbox restarted. Follow any already-started run, including a completed or failed run; never restart it as part of resuming onboarding. Report its status and result or next step.
