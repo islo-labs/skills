@@ -1,16 +1,16 @@
 ---
 name: windows-desktop
-description: Run, drive, screenshot, and record Windows desktop apps (GUI) in an Islo Windows sandbox with islo-desktop and agent-desktop. Use when a task involves a Windows app's user interface, filling a form or dropdown in a Windows app, Windows screenshots or screen recordings, or a sandbox from global/windows-2025-desktop-v3 or global/windows-2025-desktop-v2.
+description: Run, drive, screenshot, and record Windows desktop apps (GUI) in an Islo Windows sandbox with islo-desktop and agent-desktop. Use when a task involves a Windows app's user interface, filling a form or dropdown in a Windows app, Windows screenshots or screen recordings, or a sandbox from a Windows Desktop snapshot (global/windows-2025-desktop-v2 or later, any global/windows-2025-desktop-* image).
 ---
 
 # Windows desktop apps in Islo sandboxes
 
 Commands sent to a Windows sandbox (`islo use <sandbox> -- ...`, SSH, SDK exec) run as `islo` on a hidden service desktop, and the VM has no display. Programs with windows started that way are never drawn: screenshots come back blank and input goes nowhere. To use a GUI app, open a real desktop session with `islo-desktop` and do everything inside it.
 
-`islo-desktop` and `agent-desktop` ship in the Desktop snapshots `global/windows-2025-desktop-v3` (current) and `global/windows-2025-desktop-v2`. Check with `islo use <sandbox> -- cmd /c islo-desktop help`; Server Core snapshots (`global/windows-2025-v3` and earlier) and older Desktop snapshots do not have them.
+`islo-desktop` and `agent-desktop` ship in every Windows Desktop snapshot from `global/windows-2025-desktop-v2` on (`global/windows-2025-desktop-v<N>`); use the newest one available. Server Core snapshots (`global/windows-2025-v<N>`, no `desktop` in the name) do not have them. Check with `islo use <sandbox> -- cmd /c islo-desktop help`.
 
 ```bash
-islo use my-win --snapshot global/windows-2025-desktop-v3 -- cmd /c ver
+islo use my-win --snapshot global/windows-2025-desktop-v3 -- cmd /c ver   # or a newer -desktop-v<N>
 ```
 
 ## Workflow
