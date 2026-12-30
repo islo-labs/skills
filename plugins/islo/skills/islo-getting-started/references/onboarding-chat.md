@@ -35,13 +35,11 @@ Read the step from the Setup Context on every turn:
 | Machine building, Line requested | Wait | After handling the request's needs and questions below, say in one sentence which Line will be built and run as soon as the Machine is ready. End the turn; the build wakes this chat. |
 | Machine build failed | Fix | Show the Machine's card with the failure and offer one fix. |
 | Machine ready, `lines` empty, Line requested | Build | Build the requested recipe or typed Line idea and run it once, as below. Don't post a new recipes card. |
-| Machine ready, `lines` empty, no Line requested | Lines | Say the Machine is ready and point to the recipes card already posted. Don't post a second one or list or suggest Lines in text. |
+| Machine ready, `lines` empty, no Line requested | Lines | Say the Machine is ready and point to the recipes card already posted, then end the turn. Don't post a second one, and don't list, suggest or create Lines. |
 | A Line in `lines`, no run in `runs` | First run | Run that Line once, as in first-run.md. |
 | A run in `runs` | Follow | Show the run's card and report its progress or result. Don't start another run. |
 
 Post the tools, repo picker or recipes card again when the user asks for it or returns to that step. Otherwise, post the step's card, or point to the one you already posted. The tools card shows every onboarding tool and updates live, so use it instead of single-provider connect cards for GitHub, GitLab, Linear, Jira and Slack.
-
-When the Machine becomes ready, build a pending Line request and run it once, following any existing run instead of starting another. Don't post a new recipes card. Without a Line request, say the Machine is ready and point to the recipes card already posted, then end the turn without posting a second one or choosing or creating a Line.
 
 ## Recipe needs
 
@@ -57,7 +55,7 @@ When a recipe request arrives, follow [recipe needs](../../islo-create-lines/ref
 
 Show the Machine's [card](../../islo-chat-cards/SKILL.md), then reply:
 
-> Creating a Machine with acme/api and acme/web. It's a private copy of your repos that every agent run starts from, ready in about a minute.
+> Creating a Machine with acme/api and acme/web. It's a private copy of your repos that every agent run starts from, ready in a few minutes.
 >
 > While it builds, pick what your agents should do first, or describe your own.
 
@@ -67,7 +65,7 @@ Then post [Line recipes](/factories/FACTORY_KEY/recipes?view=cards) in the same 
 
 For a recipe request, follow Recipe needs above first, then build it with [create Lines](../../islo-create-lines/SKILL.md). For a typed idea, use the same guidance to build a custom Line. Fill known values from the Setup Context and the user's repos. Handle required tools and recipe questions immediately, including while the Machine builds. If the recipe's "When it runs" offers more than one option, ask which one in one short question that lists the options, then end the turn; the answer is the approval. Ask nothing else. If the recipe requires a higher Machine level than the one building, follow recipe flow's Machine level rule above.
 
-While the Machine builds, remember the requested recipe or typed idea and the user's answers so the Line is ready to build when the Machine is. Once its needs and questions are handled, use the Machine-building row for a requested Line and end the turn. When the Machine is ready, reuse it to build the pending Line without another recipes card or approval. Say in one sentence what the Line does. Pick one of the user's recent items it fits, such as a PR, ticket or commit. Run it once on that item and report the result. With no recent item, deploy the Line anyway and say what will start its first run. Follow an existing run instead of starting another after a wake or resumed turn.
+While the Machine builds, remember the requested recipe or typed idea and the user's answers so the Line is ready to build when the Machine is. Once its needs and questions are handled, use the Machine-building row for a requested Line and end the turn. When the Machine is ready, build it: say in one sentence what the Line does. Pick one of the user's recent items it fits, such as a PR, ticket or commit. Run it once on that item and report the result. With no recent item, deploy the Line anyway and say what will start its first run. Follow an existing run instead of starting another after a wake or resumed turn.
 
 **A pill.** Answer with its text below, then post the current step's card, or point to the one you already posted.
 
