@@ -21,6 +21,8 @@ Read-only inventory and local drafts need no approval. Except in onboarding (see
 
 After approval, follow the [connection gate](../islo-chat-cards/references/setup-and-connect.md#integration-connect-cards). Keep connect cards out of design/question turns; list required provider IDs in the draft's Needs instead.
 
+Choosing an upgrade in the [bigger-Machine question](../islo-machines/references/levels.md#bigger-machine-question) approves that Machine upgrade in and outside onboarding. Carry it out without another draft or card click; approval for other Line effects still follows the boundary above.
+
 ## Agent-only Lines
 
 Choose a Script Agent for deterministic commands, a Decision Agent for typed choice or score questions, and a Prompt Agent for open-ended judgment or tool use. Build new Lines from Agent stages only. Leave existing Job stages in place when changing a Line and add no new ones. Load [Job maintenance](../islo-jobs/SKILL.md) only when explicitly asked to maintain an existing Job or `job.toml`.

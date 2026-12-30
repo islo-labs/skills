@@ -49,16 +49,4 @@ Show objects with [chat links](../../islo-chat-cards/SKILL.md), following its ru
 
 Hand a step to the user only when you cannot do it: [connecting a provider or entering secrets](../../islo-chat-cards/references/setup-and-connect.md) in Agent chat, linking `https://app.islo.dev/settings/integrations?connect=PROVIDER` to connect a provider in the user's own agent, or a command blocked where you run. Create approved resources yourself.
 
-## What Machine levels let your Lines do
-
-Inspect the Machine's level and latest build before answering "can my Lines do full verification?" A source checkout alone does not establish test or runtime readiness.
-
-| Machine level | What it prepares for your Lines |
-|---|---|
-| `source` | Repository checkouts for editing code and opening PRs. Builds, tests, and a running app are not prepared at this level. |
-| `build` | Adds the toolchain and build setup so Agents can build and run the repository's tests on the Machine. Build-level Machine verification runs install, build, and the test entrypoints. |
-| `verify` | Adds runtime setup, startup, health checks, and verification targets so Agents can start the app and check it end to end. |
-
-Offer an upgrade only when a Line needs it: `build` for tests, `verify` for end-to-end checks. Post the observed Machine's [card](../../islo-chat-cards/references/resources.md#supported-views) with the desired `level`, such as `/factories/FACTORY_KEY/machines/MACHINE_NAME?view=card&level=verify`, and let the user click Build, Rebuild, or "Build at LEVEL level". Use the current level for a rebuild. Do not start a build from the CLI unless asked in text. Published versions remain in use until the upgrade publishes; a chosen level does not prove a PR passes.
-
-For an app deployed elsewhere, use the [remote controller pattern](../../islo-machines/references/remote-verification.md). Machine level does not grant network access or credentials. See [Machines](../../islo-machines/references/machines.md) for operations and readiness contracts.
+For what each Machine level lets Lines do and the upgrade-or-keep question when a Line needs more, read [Machine levels](../../islo-machines/references/levels.md).
