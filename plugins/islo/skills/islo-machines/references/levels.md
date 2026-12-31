@@ -8,7 +8,7 @@ Inspect the Machine's level and latest build before explaining what its Lines ca
 | `build` | Installs and builds every repository's dependencies and connects the repositories so Agents can build and run tests. |
 | `verify` | Also starts the app and checks it end to end in the sandbox. |
 
-For file requirements and readiness, read [Machines](../SKILL.md#machines), under Verification levels. For an app deployed elsewhere, use the [remote controller pattern](../SKILL.md#remote-verification). A Machine level does not grant network access or credentials, and a published version does not prove a PR passes.
+For file requirements and readiness, read [Machines](../SKILL.md#machines), under Verification levels. For an app deployed elsewhere, use the [remote controller pattern](../SKILL.md#remote-verification). A Machine level does not grant network access or credentials, and a published version does not prove a PR passes. During an upgrade, Lines keep using the Machine's published version until the new one publishes.
 
 ## Bigger-Machine question
 
@@ -20,21 +20,21 @@ Use the [question card request](../../islo-line-runs/references/questions.md#req
 
 Put at most three short lines in `briefing`:
 
-1. What the higher level adds for this Line and why the full version is better. For Ship a ticket, Verifies tests each acceptance criterion in the running app.
-2. Its first build takes **much longer** than the current one. Promise no duration.
-3. What keeping the current Machine builds and what result it delivers sooner. If offering a smaller upgrade too, name its lighter result here.
+1. What the higher level adds for this Line and why the full version is better, from the recipe's stages.
+2. Its first build takes **much longer** than the current one, and current Lines keep working meanwhile. Promise no duration.
+3. What keeping the current Machine builds (its name, and the stages it keeps when it is a lighter version) and that it delivers a result sooner. If offering a smaller upgrade too, name its lighter result here.
 
 Offer at most three options:
 
 - **Upgrade my Machine to LEVEL for better results**, with `recommended: true`. Replace LEVEL with the full Line's required level.
-- **Keep my current Machine and get a result faster — build TITLE**. Replace TITLE with the chosen lighter version or published recipe's name, and name the stages it keeps when it is a lighter version. This option requires no upgrade.
-- When the lighter version needs a smaller upgrade, **Upgrade to build only, faster first result**. For Ship a ticket on `source`, offer this only when its published lighter version names `build` with Implements and Reviews; the full version still needs `verify`.
+- **Keep my current Machine and get a result faster**. This option requires no upgrade.
+- When the lighter version needs a level between the current and the full one, **Upgrade to LEVEL only, faster first result**, with LEVEL set to the lighter version's level.
 
 The card supplies Other. Follow [answers](../../islo-line-runs/references/questions.md#after-asking): use the person's words when the meaning is clear, and ask again when it is not. A recommended option is not approval; use only the answer the person gave.
 
 ## Carry out the answer
 
-Remember the selected level and Line version through build wakes and setup. An **upgrade answer is approval for that Machine upgrade**, in and outside onboarding; no separate text request or Machine-card button click is needed.
+Remember the selected level and Line version through build wakes and setup. An upgrade answer approves that upgrade, as the [approval boundary](../../islo-create-lines/SKILL.md#approval-before-effects) says.
 
 If the Machine's current build is still running, wait for it to finish before starting the approved upgrade. End the turn; the build wakes the chat. On waking, inspect the latest build and carry out the remembered choice instead of asking again.
 
