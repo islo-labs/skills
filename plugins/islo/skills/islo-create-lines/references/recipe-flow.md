@@ -13,11 +13,9 @@ A recipe fits when its required tools, MCP slots, webhooks and published Machine
 
 ## Start a recipe build
 
-When `wake_events` includes `line_recipe_requested`, there is no user message: the recipe page's Build click is the request. Run `islo factory line-recipe get <recipe_key>` using that event's `recipe_key`, then reply with one short sentence naming the Line, followed by the first question or card its needs require. Check its [recipe needs](#recipe-needs) and use the returned goal, stages, done and never instructions. In onboarding (the prompt has a Setup Context block), the click approves building this Line and trying it once, so skip the draft. Outside onboarding, keep the [approval boundary](../SKILL.md#approval-before-effects) before creating resources or running a Line.
+When `wake_events` includes `line_recipe_requested`, the Build click is the request. The event may arrive alongside the recipe card's readable user message (`Build the TITLE Line.`) or alone from the recipe page. Handle both the same; use the event's `recipe_key` rather than parsing the message. Run `islo factory line-recipe get <recipe_key>` using that event's `recipe_key`, then reply with one short sentence naming the Line, followed by the first question or card its needs require. Check its [recipe needs](#recipe-needs) and use the returned goal, stages, done and never instructions. In onboarding (the prompt has a Setup Context block), the click approves building this Line and trying it once, so skip the draft. Outside onboarding, keep the [approval boundary](../SKILL.md#approval-before-effects) before creating resources or running a Line.
 
 When both `onboarding_started` and `line_recipe_requested` arrive in one turn, skip the separate setup sentence and enter this recipe flow directly; its requirements determine the setup and connect cards. Remember the recipe through setup.
-
-The recipe card's Build sends ``Build the TITLE Line from recipe `key`.``. For it, run `islo factory line-recipe get <key>` first, check its [recipe needs](#recipe-needs), and build from its goal, stages, done and never instructions. In an onboarding chat (the prompt has a Setup Context block), follow [onboarding-chat.md](../../islo-getting-started/references/onboarding-chat.md): there the Build click is the approval, so skip the draft.
 
 Then continue with the [create Lines workflow](../SKILL.md#workflow).
 
