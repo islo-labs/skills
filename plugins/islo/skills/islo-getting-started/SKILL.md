@@ -16,4 +16,4 @@ Follow the [approval boundary](../islo-create-lines/SKILL.md#approval-before-eff
 | Need | Read |
 |---|---|
 | <a id="onboarding-chat"></a>Onboarding chat: what the user already sees, the current step, and how to answer the picker and pills | [onboarding-chat.md](references/onboarding-chat.md) |
-| <a id="first-run"></a>Find the current step, offer recipes, and understand Machine levels | [first-run.md](references/first-run.md) |
+| <a id="first-run"></a>Find the current step and offer recipes | [first-run.md](references/first-run.md) |

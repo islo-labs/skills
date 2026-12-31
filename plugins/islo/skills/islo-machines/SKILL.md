@@ -16,4 +16,5 @@ Apply the [approval boundary](../islo-create-lines/SKILL.md#approval-before-effe
 | Need | Read |
 |---|---|
 | <a id="machines"></a>Machine lifecycle, component contract, levels and readiness | [machines.md](references/machines.md) |
+| <a id="levels"></a>What each Machine level lets Lines do, and the upgrade-or-keep question | [levels.md](references/levels.md) |
 | <a id="remote-verification"></a>Verify PRs against an existing preview or external cluster | [remote-verification.md](references/remote-verification.md) |

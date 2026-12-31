@@ -30,7 +30,7 @@ A Machine is a copy of your development setup, not of production. Production dat
 
 A Factory Machine is a Factory resource with its own version build. Islo runs each build through a product-managed Line. You do not create its `line.toml` or `job.toml`, and you do not use the line creation workflow. Use `islo factory machine`.
 
-An agent that is only creating, updating, building, or deleting a Machine uses the commands below. It does not discover components and it does not post questions. The product Author does that during the build.
+An agent that is only creating, updating, building, or deleting a Machine uses the commands below. It does not discover components or post component-discovery questions; the product Author does that during the build. When a Line needs a higher Machine level, ask the [bigger-Machine question](../SKILL.md#levels).
 
 ## Commands
 
@@ -56,7 +56,7 @@ islo factory machine build <name> --update-components
 islo factory machine delete <name>
 ```
 
-`create` starts the first build. At `source`, the default, it only checks out the repositories and skips Author. At `build` or `verify` it runs Author, so component files can be written. Create at `source` first and raise the level with `update --level` only when a Line needs it. `build` alone refreshes the snapshot and skips Author. `build --update-components` runs Author again. `update` saves the spec; only changes listed in the Updates and builds table start a build. A repository or environment edit starts a build that runs Author. A capability, vCPU, memory, or disk-size edit starts a refresh build without Author. A lifecycle or gateway-profile edit on a ready Machine publishes a new template version without a build. Use `get` to inspect the spec and latest build after an operation. Wait for a published usable version before dependent Agents run after any change that starts a build. If the API returns 404 for Machine commands, `factory-machine-v1` may be disabled for the tenant; there is no skill-side feature flag.
+`create` starts the first build. At `source`, the default, it only checks out the repositories and skips Author. At `build` or `verify` it runs Author, so component files can be written. With no requested Line, create at `source`; for a recipe, create directly at its required level. Raise an existing Machine's level only when a Line needs it, following the [bigger-Machine question](../SKILL.md#levels). `build` alone refreshes the snapshot and skips Author. `build --update-components` runs Author again. `update` saves the spec; only changes listed in the Updates and builds table start a build. A repository or environment edit starts a build that runs Author. A capability, vCPU, memory, or disk-size edit starts a refresh build without Author. A lifecycle or gateway-profile edit on a ready Machine publishes a new template version without a build. Use `get` to inspect the spec and latest build after an operation. Wait for a published usable version before dependent Agents run after any change that starts a build. If the API returns 404 for Machine commands, `factory-machine-v1` may be disabled for the tenant; there is no skill-side feature flag.
 
 `delete` removes the Machine and frees its name. Saved snapshots stay. A running build returns 409 and deletes nothing. The command asks for confirmation in a terminal; `--force` skips it.
 
@@ -129,6 +129,8 @@ The prepare spec contains `schema`, `mode`, `machine_id`, `machine_name`, `repos
 The installed schema-1 context excludes repository URLs and credentials. It records the reserved manifest revision and, for each repository, the default commit, manifest source and commit, and selected revision. Prepare with `--from-context` compares the default, remote branch, and local branch revisions without using a spec file. It keeps the recorded default commit and the highest-revision manifest. It stops on uncommitted changes and preserves install and build output. In a sandbox, give it `ISLO_MACHINE_CONTEXT=/tmp/islo-machine-context.toml` and install that file over `/etc/islo/machine.toml` with sudo. The installed file is root-owned, so the sandbox user cannot replace it directly. Do not hand-edit the context or depend on temporary spec files.
 
 ## Verification levels
+
+For what each level lets Lines do and how to ask about an upgrade, read [Machine levels for Lines](../SKILL.md#levels). The table below defines the file and verification contract.
 
 The prepare spec and installed context may contain `level`: `source`, `build`, or `verify`. An omitted level means `verify`. Prepare copies the level into `/etc/islo/machine.toml`; verify reads it there without a level flag. `islo components status` also grades component completeness against the installed level.
 

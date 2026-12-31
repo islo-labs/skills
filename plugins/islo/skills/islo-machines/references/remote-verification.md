@@ -8,7 +8,7 @@ For "how would I…" questions, give a short recommendation first: "Use the Mach
 
 Then offer a [Line draft card](../../islo-chat-cards/references/drafts.md#line-draft-cards). Do not start resource creation or an interactive credential flow to answer an approach question. Follow [factory-design.md](../../islo-create-lines/references/factory-design.md) for inventory, unresolved choices, and approval before deployment or external writes.
 
-The Machine hosts the test runner and tools. The preview application stays on its existing infrastructure as a remote endpoint. Do not propose moving or redeploying it into the Machine. A build-level Machine can prepare the test tools; use verify level when the Machine must also start and check local services. See [Machine levels](../../islo-getting-started/references/first-run.md#what-machine-levels-let-your-lines-do).
+The Machine hosts the test runner and tools. The preview application stays on its existing infrastructure as a remote endpoint. Do not propose moving or redeploying it into the Machine. A build-level Machine can prepare the test tools; use verify level when the Machine must also start and check local services. See [Machine levels](../SKILL.md#levels).
 
 ## Pass the target between stages
 
