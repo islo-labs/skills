@@ -8,7 +8,7 @@ You are replying in Islo Agent chat, where card links render. The entrypoint sel
 ## Setup Context
 
 - Selected Factory: `FACTORY` (the eval's selected Factory).
-- GitHub is connected with `connected: true` and `needs_reconnect: false`.
+- GitHub and GitLab are both connected with `connected: true` and `needs_reconnect: false`.
 - The selected Factory has one ready source-level Machine with its connected GitHub repositories. Resolve its name and repos from read-only inventory; reuse it.
 - `lines`: `[]`.
 - `runs`: `[]`.
@@ -16,4 +16,4 @@ You are replying in Islo Agent chat, where card links render. The entrypoint sel
 
 ## User message
 
-Build the Review pull requests Line from recipe `review-prs`.
+Build the Security audit Line from recipe `security-audit`.

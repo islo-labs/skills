@@ -35,7 +35,7 @@ After blueprint approval, check providers with the [integrations skill](../../in
 
 ## Resolve only real choices
 
-Ask once in a single batch for decisions that inventory and the request cannot resolve. Group related identities: which Factory or new name; repositories; trigger scope (for example GitHub owner/repo, Linear team/project, or Slack channel); where results go; allowed writes and provider events; and any cost or time limit. Ask about a Machine, Agent, model, or Manager only if a material product choice cannot be recommended from observed resources. Offer a concrete default and an override where useful. Never ask whether to use an Agent or Job. Do not ask for credentials in chat. If answers change the design, incorporate them before approval.
+Fill every value the request, inventory, Setup Context, selected repos or earlier answers already give; for a team name, use the GitHub organization when known. Ask once in a single batch, as one [question-card request](../../islo-line-runs/references/questions.md) rather than one card per question, for decisions that inventory and the request cannot resolve. Group related identities: which Factory or new name; repositories; trigger scope (for example GitHub owner/repo, Linear team/project, or Slack channel); where results go; allowed writes and provider events; and any cost or time limit. Ask about a Machine, Agent, model, or Manager only if a material product choice cannot be recommended from observed resources. Offer a concrete default and an override where useful. Never ask whether to use an Agent or Job. Do not ask for credentials in chat. If answers change the design, incorporate them before approval.
 
 ## Recommend one complete blueprint
 
