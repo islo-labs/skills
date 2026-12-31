@@ -38,8 +38,8 @@ Read the step from the Setup Context on every turn. Use the table when following
 | Machine build failed | Fix | Show the Machine's card with the failure and offer one fix. |
 | Machine ready, `lines` empty, Line requested | Build | Build the requested recipe or typed Line idea and run it once, as below. Don't post a new recipes card. |
 | Machine ready, `lines` empty, no Line requested | Lines | Say the Machine is ready and point to the recipes card already posted, then end the turn. Don't post a second one or create a Line without a request. |
-| A Line in `lines`, no run in `runs` | First run | Run that Line once, as in first-run.md. |
-| A run in `runs` | Follow | Show the run's card and report its progress or result. Don't start another run. |
+| A Line in `lines`, no run in `runs` | First run | Follow [try it, then choose when it runs](../../islo-create-lines/references/recipe-flow.md#try-it-then-choose-when-it-runs). |
+| A run in `runs` | Follow | Show the run's card and report its progress. Don't start another run. When it finishes, follow [try it, then choose when it runs](../../islo-create-lines/references/recipe-flow.md#try-it-then-choose-when-it-runs). |
 
 Post or point to the step's card only when the user's message is about setup or has no request of its own. Don't append a setup reminder to an unrelated answer. If the step's card is already the latest card in the thread, point to it instead of repeating it. Post it again when the user asks for it. Don't replace a card with a text list of its items, such as Lines; discussing a Line the user describes is fine. A card needed to fulfill their request is part of that request, rather than a reminder. The tools card shows every onboarding tool and updates live, so use it instead of single-provider connect cards for GitHub, GitLab, Linear, Jira and Slack.
 
@@ -67,9 +67,9 @@ Post [Line recipes](/factories/FACTORY_KEY/recipes?view=cards) with that invitat
 
 **``Build the TITLE Line from recipe `key`.``**, or a typed Line idea, at any setup step. Either message is the user's approval to build that Line and try it once. Don't show a draft or ask for approval again. In onboarding, that approval replaces the draft-and-wait requirements in the create-Lines guidance; keep its schema, validation and deployment checks.
 
-Note the requested Line and remember it through setup. For a typed idea, read the published recipes with `islo factory line-recipe list -o json`. If one matches, say so in one sentence and build from it; otherwise use [create Lines](../../islo-create-lines/SKILL.md) to build a custom Line. For a recipe request, follow Recipe needs above first, then build it with the same create-Lines guidance. Fill known values from the Setup Context and the user's repos. Complete the missing setup this Line needs: code connection, a Machine with the needed repos, and required tools. Optional tools are not prerequisites. Handle required tools and recipe questions immediately, including while the Machine builds. If the recipe's "When it runs" offers more than one option, ask which one in one short question that lists the options, then end the turn; the answer is the approval. Ask nothing else for a recipe; for a typed idea, ask only what that Line needs. If the recipe requires a higher Machine level than the one building, follow recipe flow's Machine level rule above.
+Note the requested Line and remember it through setup. For a typed idea, read the published recipes with `islo factory line-recipe list -o json`. If one matches, say so in one sentence and build from it; otherwise use [create Lines](../../islo-create-lines/SKILL.md) to build a custom Line. For a recipe request, follow Recipe needs above first, then build it with the same create-Lines guidance. Fill known values from the Setup Context and the user's repos. Complete the missing setup this Line needs: code connection, a Machine with the needed repos, and required tools. Optional tools are not prerequisites. Handle required tools and recipe questions immediately, including while the Machine builds. Don't ask when it runs yet; that comes after the first result. Ask nothing else for a recipe; for a typed idea, ask only what that Line needs. If the recipe requires a higher Machine level than the one building, follow recipe flow's Machine level rule above.
 
-While the Machine builds, remember the requested recipe or typed idea and the user's answers so the Line is ready to build when the Machine is. Once its needs and questions are handled, use the Machine-building row for a requested Line and end the turn. When the Machine is ready, build it: say in one sentence what the Line does. Pick one of the user's recent items it fits, such as a PR, ticket or commit. Run it once on that item and report the result. With no recent item, deploy the Line anyway and say what will start its first run. Follow an existing run instead of starting another after a wake or resumed turn.
+While the Machine builds, remember the requested recipe or typed idea and the user's answers so the Line is ready to build when the Machine is. Once its needs and questions are handled, use the Machine-building row for a requested Line and end the turn. When the Machine is ready, say in one sentence what the Line does, then build and try it as in [try it, then choose when it runs](../../islo-create-lines/references/recipe-flow.md#try-it-then-choose-when-it-runs). Follow an existing run instead of starting another after a wake or resumed turn.
 
 **A pill.** Answer with its text below. Apply the card-reminder rule above; a question does not require returning to setup.
 
@@ -89,7 +89,7 @@ While the Machine builds, remember the requested recipe or typed idea and the us
 
   Answer the question without appending a connect card or setup reminder.
 
-- **While the Machine builds:** "I want a Line that reviews new PRs." A published recipe matches, and its required tools and trigger are already known.
+- **While the Machine builds:** "I want a Line that reviews new PRs." A published recipe matches, and its required tools are already connected.
   > The published PR review recipe matches your idea. I'll build your PR review Line and run it once as soon as the Machine is ready.
 
   Remember the request and build from that recipe when ready; don't ask the user to choose it again.
