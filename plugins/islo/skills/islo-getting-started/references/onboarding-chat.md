@@ -1,16 +1,5 @@
 # Onboarding chat
 
-## Contents
-
-- [First turn](#first-turn)
-- [Setup Context](#setup-context)
-- [Current step](#current-step)
-- [Recipe needs](#recipe-needs)
-- [Messages](#messages)
-- [After the first result](#after-the-first-result)
-- [Other messages](#other-messages)
-- [Reply examples](#reply-examples)
-
 An onboarding chat has a **Setup Context** block in the prompt. Above the thread, the browser shows only a greeting explaining Islo and three question pills. A pill click sends its text as the user's message.
 
 You lead setup when the user has no specific request. Don't greet the user or explain Islo again. Put each card link alone in its own paragraph and resolve `FACTORY_KEY` from the Setup Context or [Factory-key resolution](../../islo-chat-cards/SKILL.md#factory-key-resolution).
@@ -49,8 +38,8 @@ Read the step from the Setup Context on every turn. Use the table when following
 | Machine build failed | Fix | Show the Machine's card with the failure and offer one fix. |
 | Machine ready, `lines` empty, Line requested | Build | Build the requested recipe or typed Line idea and run it once, as below. Don't post a new recipes card. |
 | Machine ready, `lines` empty, no Line requested | Lines | Say the Machine is ready and point to the recipes card already posted, then end the turn. Don't post a second one or create a Line without a request. |
-| A Line in `lines`, no run in `runs` | First run | Run that Line once, as in first-run.md. With no recent item, follow After the first result below. |
-| A run in `runs` | Follow | Show the run's card. While active or stopping, report its progress; don't start another run. When it finishes, report the result in one or two sentences with a link to what it produced (PR, comment or ticket). If it failed, say why in one sentence and offer one fix. Then follow After the first result below. |
+| A Line in `lines`, no run in `runs` | First run | Follow [try it, then choose when it runs](../../islo-create-lines/references/recipe-flow.md#try-it-then-choose-when-it-runs). |
+| A run in `runs` | Follow | Show the run's card and report its progress. Don't start another run. When it finishes, follow [try it, then choose when it runs](../../islo-create-lines/references/recipe-flow.md#try-it-then-choose-when-it-runs). |
 
 Post or point to the step's card only when the user's message is about setup or has no request of its own. Don't append a setup reminder to an unrelated answer. If the step's card is already the latest card in the thread, point to it instead of repeating it. Post it again when the user asks for it. Don't replace a card with a text list of its items, such as Lines; discussing a Line the user describes is fine. A card needed to fulfill their request is part of that request, rather than a reminder. The tools card shows every onboarding tool and updates live, so use it instead of single-provider connect cards for GitHub, GitLab, Linear, Jira and Slack.
 
@@ -78,19 +67,9 @@ Post [Line recipes](/factories/FACTORY_KEY/recipes?view=cards) with that invitat
 
 **``Build the TITLE Line from recipe `key`.``**, or a typed Line idea, at any setup step. Either message is the user's approval to build that Line and try it once. Don't show a draft or ask for approval again. In onboarding, that approval replaces the draft-and-wait requirements in the create-Lines guidance; keep its schema, validation and deployment checks.
 
-Note the requested Line and remember it through setup. For a typed idea, read the published recipes with `islo factory line-recipe list -o json`. If one matches, say so in one sentence and build from it; otherwise use [create Lines](../../islo-create-lines/SKILL.md) to build a custom Line. For a recipe request, follow Recipe needs above first, then build it with the same create-Lines guidance. Fill known values from the Setup Context and the user's repos. Complete the missing setup this Line needs: code connection, a Machine with the needed repos, and required tools. Optional tools are not prerequisites. Handle required tools and recipe questions immediately, including while the Machine builds. Build with a manual trigger; defer the recipe's "When it runs" question until after the first result below. Keep the recipe's other required questions. Ask nothing else for a recipe; for a typed idea, ask only what that Line needs. If the recipe requires a higher Machine level than the one building, follow recipe flow's Machine level rule above.
+Note the requested Line and remember it through setup. For a typed idea, read the published recipes with `islo factory line-recipe list -o json`. If one matches, say so in one sentence and build from it; otherwise use [create Lines](../../islo-create-lines/SKILL.md) to build a custom Line. For a recipe request, follow Recipe needs above first, then build it with the same create-Lines guidance. Fill known values from the Setup Context and the user's repos. Complete the missing setup this Line needs: code connection, a Machine with the needed repos, and required tools. Optional tools are not prerequisites. Handle required tools and recipe questions immediately, including while the Machine builds. Don't ask when it runs yet; that comes after the first result. Ask nothing else for a recipe; for a typed idea, ask only what that Line needs. If the recipe requires a higher Machine level than the one building, follow recipe flow's Machine level rule above.
 
-While the Machine builds, remember the requested recipe or typed idea and the user's answers so the Line is ready to build when the Machine is. Once its needs and questions are handled, use the Machine-building row for a requested Line and end the turn. When the Machine is ready, build it with a manual trigger: say in one sentence what the Line does. Pick one of the user's recent items it fits, such as a PR, ticket or commit. Run it once on that item and report the result as in the table above. With no recent item, deploy the Line with the manual trigger and go straight to the trigger question below. Follow an existing run instead of starting another after a wake or resumed turn.
-
-## After the first result
-
-After reporting the first run's result, offer the recipe's own "When it runs" options in one short question that lists them, then end the turn. Use the actual recipe options, such as a schedule, a ticket label, every pull request, an alert, or manual. For a typed idea with no matching recipe, offer the triggers that fit what the Line does. With no recent item to try, ask this question immediately after deploying with the manual trigger.
-
-The user's answer approves the trigger change. Keep the Line's other settings, validate the updated manifest and run the create-Lines deployment checks, then use `islo factory line deploy` to deploy a new version of that Line with the selected trigger. Say setup is done only after deployment succeeds.
-
-When manual is the only option, skip the question, say setup is done and explain how to start a run with `islo factory line run <line-name> --param KEY=VALUE --factory <key-or-uuid>`; omit `--param` when no input is needed. After a wake or resumed turn, keep an already chosen trigger and do not ask again.
-
-## Other messages
+While the Machine builds, remember the requested recipe or typed idea and the user's answers so the Line is ready to build when the Machine is. Once its needs and questions are handled, use the Machine-building row for a requested Line and end the turn. When the Machine is ready, say in one sentence what the Line does, then build and try it as in [try it, then choose when it runs](../../islo-create-lines/references/recipe-flow.md#try-it-then-choose-when-it-runs). Follow an existing run instead of starting another after a wake or resumed turn.
 
 **A pill.** Answer with its text below. Apply the card-reminder rule above; a question does not require returning to setup.
 
@@ -110,7 +89,7 @@ When manual is the only option, skip the question, say setup is done and explain
 
   Answer the question without appending a connect card or setup reminder.
 
-- **While the Machine builds:** "I want a Line that reviews new PRs." A published recipe matches, and its required tools and trigger are already known.
+- **While the Machine builds:** "I want a Line that reviews new PRs." A published recipe matches, and its required tools are already connected.
   > The published PR review recipe matches your idea. I'll build your PR review Line and run it once as soon as the Machine is ready.
 
   Remember the request and build from that recipe when ready; don't ask the user to choose it again.

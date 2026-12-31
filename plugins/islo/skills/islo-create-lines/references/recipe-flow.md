@@ -23,3 +23,12 @@ Before setup is done, explain the order in one sentence, for example: "First we'
 - **Recipes with versions:** For recipes published at `source` with additional stages on a higher Machine, such as Ship a ticket and Docs sync, build the version that fits the current Machine. After its first run, offer an upgrade once in one sentence, explaining what the additional stages add.
 
 Explain each gap in one sentence. Ask about nothing else.
+
+## Try it, then choose when it runs
+
+Every recipe build, in onboarding or not, shows the user a result before they choose what starts the Line.
+
+1. Deploy the Line with a `manual` trigger. Outside onboarding, the draft shows `manual` and says you'll ask when it should run after the first result; its approval covers the deploy and one test run.
+2. Run it once on one of the user's recent items it fits, such as a PR, ticket or commit, as in [first run](../../islo-getting-started/references/first-run.md). Report the result in one or two sentences with a link to what it produced. If it failed, say why in one sentence and offer one fix. With no fitting item, skip the run.
+3. Ask when it should run in one [question card](../../islo-line-runs/references/questions.md) request on the chat (no `stage_name`): a `single_choice` question listing the recipe's "When it runs" options plus "Keep it manual". For a Line built from a typed idea, list the triggers that fit it. The `briefing` says what each option would start. Add the chosen trigger's [scope questions](../SKILL.md#triggers), such as the repository or label, to the same request, then end the turn. When manual is the only option, skip the card and say how to start a run.
+4. The answer approves the trigger change. Validate and deploy a new version of the Line with that trigger, then confirm in one sentence. After a wake or resumed turn, keep a trigger already chosen and don't ask again.
