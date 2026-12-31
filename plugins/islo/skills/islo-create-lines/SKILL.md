@@ -49,6 +49,6 @@ For related run lookup and waiting, use [Line runs](../islo-line-runs/SKILL.md).
 | <a id="create-a-line"></a>Create approved resources and verify the Line | [create-a-line.md](references/create-a-line.md) |
 | <a id="line-best-practices"></a>Check Line quality | [line-best-practices.md](references/line-best-practices.md) |
 | <a id="line-manifest"></a>Author and validate the Line manifest | [line-manifest.md](references/line-manifest.md) |
-| <a id="recipe-flow"></a>Build a Line from a recipe, including onboarding | [recipe-flow.md](references/recipe-flow.md) |
+| <a id="recipe-flow"></a>Offer recipes ("what Lines could I add?") or build a Line from one, including onboarding | [recipe-flow.md](references/recipe-flow.md) |
 | <a id="triggers"></a>Choose and verify trigger scope | [triggers.md](references/triggers.md) |
 | <a id="agents-and-managers"></a>Configure Agents, Managers, harnesses, models, Skills and MCP | [agents-and-managers.md](references/agents-and-managers.md) |
